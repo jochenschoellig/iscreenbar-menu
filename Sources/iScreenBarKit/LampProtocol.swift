@@ -92,6 +92,9 @@ public enum LampCommand: Equatable, Sendable {
     /// `[high, low, high, low]` of the kelvin value.
     case colorTemperature(kelvin: Int)
     /// Lets the lamp set its brightness from its own light sensor. Code `0x01`, no payload.
+    ///
+    /// The lamp's "A" button does the same: it only turns auto light on. Changing the
+    /// brightness on the lamp turns it off again (observed by the maintainer).
     case enableAutoLight
     /// Switches presence detection, with the time after which the light turns off when nobody
     /// is there (in minutes, 0–255) and the sensitivity. Code `0x06`, payload

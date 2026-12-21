@@ -1,3 +1,5 @@
+import Foundation
+
 /// A connection to one BenQ iScreenBar over USB.
 ///
 /// Create it on the main thread; it connects right away if a lamp is attached. Send commands
@@ -26,6 +28,8 @@ public final class LampDevice {
     public private(set) var isConnected = false
 
     private let connection: LampConnection
+    /// Callers of ``fetchStatus(timeout:)`` waiting for the next status report.
+    private var statusWaiters: [UUID: CheckedContinuation<LampStatus?, Never>] = [:]
 
     /// Connects to the first attached iScreenBar, if any.
     public convenience init() {
@@ -56,6 +60,29 @@ public final class LampDevice {
         send(.requestStatus)
     }
 
+    /// Asks the lamp for its status and waits for the answer.
+    ///
+    /// Use this when a decision needs the lamp's current state, for example before switching it
+    /// automatically: ``status`` may be out of date, because the lamp does not report changes
+    /// made with its own buttons.
+    ///
+    /// - Parameter timeout: How long to wait for the answer.
+    /// - Returns: The reported status, or nil if the request failed or no answer came in time.
+    public func fetchStatus(timeout: Duration = .milliseconds(500)) async -> LampStatus? {
+        let id = UUID()
+        return await withCheckedContinuation { continuation in
+            statusWaiters[id] = continuation
+            guard requestStatus() else {
+                resumeStatusWaiter(id, with: nil)
+                return
+            }
+            Task { [weak self] in
+                try? await Task.sleep(for: timeout)
+                self?.resumeStatusWaiter(id, with: nil)
+            }
+        }
+    }
+
     /// Closes the connection and looks for the lamp again. Clears ``status`` if no lamp is found.
     @discardableResult
     public func reconnect() -> Bool {
@@ -70,8 +97,16 @@ public final class LampDevice {
     }
 
     private func receive(_ report: [UInt8]) {
-        guard let newStatus = LampStatus(report: report), newStatus != status else { return }
+        guard let newStatus = LampStatus(report: report) else { return }
+        let hasChanged = newStatus != status
         status = newStatus
-        onStatusChange?(newStatus)
+        let waiters = statusWaiters
+        statusWaiters = [:]
+        waiters.values.forEach { $0.resume(returning: newStatus) }
+        if hasChanged { onStatusChange?(newStatus) }
+    }
+
+    private func resumeStatusWaiter(_ id: UUID, with status: LampStatus?) {
+        statusWaiters.removeValue(forKey: id)?.resume(returning: status)
     }
 }

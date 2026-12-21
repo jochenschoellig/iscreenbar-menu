@@ -37,7 +37,9 @@ lamp's state.
 
 - While the light is off, the lamp ignores brightness, colour temperature and auto light.
   Turn it on first.
-- There is no command to leave auto light. Sending a brightness leaves it.
+- There is no command to leave auto light. Sending a brightness leaves it. The lamp's own
+  "A" button behaves the same way: it turns auto light on, and changing the brightness on the
+  lamp turns it off (observed by the maintainer).
 - The lamp has a main and a back light with separate colour temperatures.
   ``LampCommand/colorTemperature(kelvin:)`` sets both to the same value.
 - The lamp sends status only when asked with ``LampCommand/requestStatus``.

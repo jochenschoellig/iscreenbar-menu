@@ -7,6 +7,8 @@ import Testing
 private final class FakeConnection: LampConnection {
     var isLampAttached = true
     var failingWrites = 0
+    /// Delivered shortly after each status request, as the real lamp answers; nil for no answer.
+    var statusReply: [UInt8]?
     private(set) var writtenReports: [[UInt8]] = []
     private(set) var openCount = 0
     private var onReport: (@MainActor ([UInt8]) -> Void)?
@@ -29,6 +31,9 @@ private final class FakeConnection: LampConnection {
             return false
         }
         writtenReports.append(report)
+        if report == LampProtocol.outputReport(for: .requestStatus), let statusReply {
+            Task { @MainActor in self.deliver(statusReply) }
+        }
         return true
     }
 
@@ -123,5 +128,39 @@ struct LampDeviceTests {
         #expect(!lamp.reconnect())
         #expect(lamp.status == nil)
         #expect(!lamp.isConnected)
+    }
+
+    @Test func fetchStatusReturnsTheLampsAnswer() async {
+        let connection = FakeConnection()
+        connection.statusReply = statusReport(brightness: 55)
+        let lamp = LampDevice(connection: connection)
+        let status = await lamp.fetchStatus()
+        #expect(status?.brightness == 55)
+        #expect(lamp.status?.brightness == 55)
+    }
+
+    @Test func fetchStatusReturnsAnUnchangedStatusToo() async {
+        let connection = FakeConnection()
+        connection.statusReply = statusReport(brightness: 55)
+        let lamp = LampDevice(connection: connection)
+        _ = await lamp.fetchStatus()
+        var changes = 0
+        lamp.onStatusChange = { _ in changes += 1 }
+        let status = await lamp.fetchStatus()
+        #expect(status?.brightness == 55)
+        #expect(changes == 0)
+    }
+
+    @Test func fetchStatusGivesUpWhenTheLampDoesNotAnswer() async {
+        let connection = FakeConnection()
+        let lamp = LampDevice(connection: connection)
+        #expect(await lamp.fetchStatus(timeout: .milliseconds(20)) == nil)
+    }
+
+    @Test func fetchStatusFailsAtOnceWithoutALamp() async {
+        let connection = FakeConnection()
+        connection.isLampAttached = false
+        let lamp = LampDevice(connection: connection)
+        #expect(await lamp.fetchStatus(timeout: .seconds(10)) == nil)
     }
 }
