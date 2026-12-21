@@ -27,9 +27,11 @@ elif [[ $scan_status -ne 1 ]]; then
   exit 1
 fi
 
+# Script= matches a character's own script only. Plain \p{Han} also matches shared punctuation such
+# as the middle dot on newer Perl versions (Script_Extensions).
 # perl exits 0 when it found CJK text, 1 when not, anything else on errors.
 cjk_status=0
-perl -CSD -ne 'if (/[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]/) { print "$ARGV:$.: $_"; $found = 1 }
+perl -CSD -ne 'if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/) { print "$ARGV:$.: $_"; $found = 1 }
   close ARGV if eof; END { exit($found ? 0 : 1) }' -- $files || cjk_status=$?
 if [[ $cjk_status -eq 0 ]]; then
   echo "Chinese, Japanese or Korean text found; the project is English only." >&2
