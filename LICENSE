@@ -24,7 +24,8 @@ SOFTWARE.
 
 Third-party notice
 
-The iScreenBar USB HID protocol in Sources/iScreenBarKit is based on
+The iScreenBar USB HID protocol in Sources/iScreenBarKit and the Studio Display
+detection in Sources/StudioDisplaySupport are based on
 iScreenBar-StudioDisplay-Sync by rogerbush007-a11y
 (https://github.com/rogerbush007-a11y/iScreenBar-StudioDisplay-Sync)
 and its fork by alexcding

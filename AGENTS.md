@@ -7,9 +7,14 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 
 - The app controls the lamp and nothing else: power, brightness, colour temperature, the lamp's
   own auto light and presence detection, video mode, saved scenes, Shortcuts actions and widgets.
+- One exception, agreed with the maintainer: **Sleep Sync for the Studio Display**. On a Studio
+  Display the lamp's USB port stays powered while the display sleeps (observed by the
+  maintainer), so the app turns the lamp off with the displays and back on at wake. It is
+  offered only when a Studio Display is connected, never on an iMac, and uses public APIs only.
 - Out of scope, also not as a hidden or debug option: network access of any kind (including smart
-  lights), integration with displays or other devices, private Apple frameworks, analytics,
-  telemetry. Proposing a feature outside this list needs the maintainer's consent first.
+  lights), any other integration with displays or other devices (display brightness, True Tone,
+  ambient light sensors), private Apple frameworks, analytics, telemetry. Proposing a feature
+  outside this list needs the maintainer's consent first.
 - Talk only to the USB device with VID `0x04A5` / PID `0x2501`.
 
 ## Structure
@@ -21,11 +26,13 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Sources/iScreenBarKit/LampConnection.swift` | Internal transport protocol and its IOKit HID implementation |
 | `Sources/iScreenBarKit/LampDevice.swift` | Public connection: send with one retry after reconnecting, status callbacks (main actor) |
 | `Sources/iScreenBarKit/iScreenBarKit.docc` | DocC overview: usage, lamp behaviour, origin of the protocol |
+| `Sources/StudioDisplaySupport` | Studio Display detection (public CoreGraphics/AppKit) and `SleepSync`, event-driven through workspace notifications |
 | `Tests/iScreenBarKitTests` | Swift Testing: exact bytes of every command, status decoding, `LampDevice` against a fake connection |
+| `Tests/StudioDisplaySupportTests` | Detection rules and `SleepSync` against a fake lamp and a private notification center |
 | `scripts/check.sh` | Build without warnings, tests, secret scan, CJK text scan; CI runs it |
 
-`iScreenBarKit` stays limited to this one product's interface: no app state, scenes or UI. Those
-belong to the app layer that will build on it.
+`iScreenBarKit` stays limited to this one product's interface: no app state, scenes, UI or display
+features. Those belong to the layers that build on it.
 
 Planned: the menu bar app, then App Intents and a widget extension. The widget extension is
 sandboxed and must not open the USB device itself; the running app stays the only process that

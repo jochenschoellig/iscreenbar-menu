@@ -15,9 +15,11 @@ USB, needs no BenQ software, makes no network connections and collects no data.
 - Video mode
 - Saved scenes
 - Shortcuts actions and desktop widgets
+- **Sleep Sync on a Studio Display:** the lamp turns off when the displays sleep and back on when
+  they wake. Offered only when a Studio Display is connected; on an iMac it is not needed.
 
-Features that depend on other devices, such as syncing with a display or with smart lights,
-are deliberately out of scope.
+Other features that depend on other devices, such as following a display's brightness or
+syncing with smart lights, are deliberately out of scope.
 
 ## Requirements
 
