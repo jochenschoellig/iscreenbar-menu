@@ -12,6 +12,7 @@ private final class FakeConnection: LampConnection {
     private(set) var writtenReports: [[UInt8]] = []
     private(set) var openCount = 0
     private var onReport: (@MainActor ([UInt8]) -> Void)?
+    private var onAttachmentChange: (@MainActor (Bool) -> Void)?
 
     func open(onReport: @escaping @MainActor ([UInt8]) -> Void) -> Bool {
         openCount += 1
@@ -39,6 +40,17 @@ private final class FakeConnection: LampConnection {
 
     func deliver(_ report: [UInt8]) {
         onReport?(report)
+    }
+
+    func watchAttachment(_ onChange: @escaping @MainActor (Bool) -> Void) {
+        onAttachmentChange = onChange
+    }
+
+    /// Plugs the lamp in or out and reports it, as IOKit does.
+    func simulateAttachment(_ isAttached: Bool) {
+        isLampAttached = isAttached
+        if !isAttached { onReport = nil }
+        onAttachmentChange?(isAttached)
     }
 }
 
@@ -162,5 +174,50 @@ struct LampDeviceTests {
         connection.isLampAttached = false
         let lamp = LampDevice(connection: connection)
         #expect(await lamp.fetchStatus(timeout: .seconds(10)) == nil)
+    }
+
+    @Test func unpluggingIsReportedAndClearsTheStatus() {
+        let connection = FakeConnection()
+        let lamp = LampDevice(connection: connection)
+        connection.deliver(statusReport(brightness: 40))
+        var changes: [Bool] = []
+        lamp.onConnectionChange = { changes.append($0) }
+        connection.simulateAttachment(false)
+        #expect(changes == [false])
+        #expect(!lamp.isConnected)
+        #expect(lamp.status == nil)
+    }
+
+    @Test func pluggingInConnectsAndIsReported() {
+        let connection = FakeConnection()
+        connection.isLampAttached = false
+        let lamp = LampDevice(connection: connection)
+        var changes: [Bool] = []
+        lamp.onConnectionChange = { changes.append($0) }
+        connection.simulateAttachment(true)
+        #expect(changes == [true])
+        #expect(lamp.isConnected)
+        #expect(lamp.send(.power(on: true)))
+    }
+
+    @Test func anAttachEventWhileConnectedChangesNothing() {
+        let connection = FakeConnection()
+        let lamp = LampDevice(connection: connection)
+        var changes: [Bool] = []
+        lamp.onConnectionChange = { changes.append($0) }
+        connection.simulateAttachment(true)
+        #expect(changes.isEmpty)
+        #expect(connection.openCount == 1)
+    }
+
+    @Test func aFailedSendAfterUnpluggingIsReportedOnce() {
+        let connection = FakeConnection()
+        let lamp = LampDevice(connection: connection)
+        var changes: [Bool] = []
+        lamp.onConnectionChange = { changes.append($0) }
+        connection.isLampAttached = false
+        #expect(!lamp.send(.power(on: true)))
+        #expect(!lamp.send(.power(on: true)))
+        #expect(changes == [false])
     }
 }

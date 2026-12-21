@@ -27,14 +27,20 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Sources/iScreenBarKit/LampDevice.swift` | Public connection: send with one retry after reconnecting, status callbacks (main actor) |
 | `Sources/iScreenBarKit/iScreenBarKit.docc` | DocC overview: usage, lamp behaviour, origin of the protocol |
 | `Sources/StudioDisplaySupport` | Studio Display detection (public CoreGraphics/AppKit) and `SleepSync`, event-driven through workspace notifications |
+| `Sources/LampControl` | App logic: `LampModel` (state and actions the menu uses, no polling), `LampSettings` (all `UserDefaults` keys) |
+| `Sources/iScreenBarMenu` | The menu bar app: SwiftUI `MenuBarExtra`, `AppController` wiring lamp, model and Sleep Sync to events |
+| `App/Info.plist` | Bundle metadata (`LSUIElement`, bundle ID `io.github.jochenschoellig.iscreenbar-menu`) |
+| `scripts/build-app.sh` | Builds and ad-hoc signs `build/iScreenBar.app` |
+| `scripts/install-app.sh` | Builds the app, installs it in `/Applications` and opens it |
 | `Tests/iScreenBarKitTests` | Swift Testing: exact bytes of every command, status decoding, `LampDevice` against a fake connection |
 | `Tests/StudioDisplaySupportTests` | Detection rules and `SleepSync` against a fake lamp and a private notification center |
+| `Tests/LampControlTests` | `LampModel` against a fake device, `LampSettings` against a private defaults suite |
 | `scripts/check.sh` | Build without warnings, tests, secret scan, CJK text scan; CI runs it |
 
 `iScreenBarKit` stays limited to this one product's interface: no app state, scenes, UI or display
 features. Those belong to the layers that build on it.
 
-Planned: the menu bar app, then App Intents and a widget extension. The widget extension is
+Planned: App Intents and a widget extension. The widget extension is
 sandboxed and must not open the USB device itself; the running app stays the only process that
 talks to the lamp.
 
@@ -55,6 +61,8 @@ talks to the lamp.
   Chinese, Japanese or Korean text (`check.sh` enforces this). Localizations need the
   maintainer's consent.
 - Every public symbol of `iScreenBarKit` has a documentation comment.
+- **No polling.** The app reacts to events (menu opened, command sent, display wake, display
+  configuration change, lamp plugged in or out over USB, app opened by the user). A short, bounded series of status requests after an event is fine.
 - Run `./scripts/check.sh` before declaring work done; report failures with their output.
 - BenQ and Apple names only to describe compatibility (see `NOTICE.md`); no BenQ artwork or logos.
 

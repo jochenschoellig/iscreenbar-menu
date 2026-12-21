@@ -17,6 +17,10 @@ protocol LampConnection: AnyObject {
     /// Writes one complete output report, report ID included. Returns false when the write fails
     /// or the connection is not open.
     func write(_ report: [UInt8]) -> Bool
+
+    /// Starts reporting when a lamp is attached (`true`) or removed (`false`), on the main thread.
+    /// Lamps attached before the call are not reported. Event-driven; nothing is polled.
+    func watchAttachment(_ onChange: @escaping @MainActor (Bool) -> Void)
 }
 
 /// ``LampConnection`` over IOKit's HID manager, matching the lamp by USB vendor and product ID.
@@ -30,9 +34,59 @@ final class IOKitLampConnection: LampConnection {
     private var onReport: (@MainActor ([UInt8]) -> Void)?
     private let inputBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: inputBufferSize)
 
+    private var notificationPort: IONotificationPortRef?
+    private var attachedIterator: io_iterator_t = 0
+    private var removedIterator: io_iterator_t = 0
+    private var onAttachmentChange: (@MainActor (Bool) -> Void)?
+
     isolated deinit {
         close()
+        stopWatchingAttachment()
         inputBuffer.deallocate()
+    }
+
+    func watchAttachment(_ onChange: @escaping @MainActor (Bool) -> Void) {
+        stopWatchingAttachment()
+        onAttachmentChange = onChange
+        guard let port = IONotificationPortCreate(kIOMainPortDefault) else { return }
+        notificationPort = port
+        CFRunLoopAddSource(CFRunLoopGetMain(), IONotificationPortGetRunLoopSource(port).takeUnretainedValue(),
+                           .commonModes)
+        let context = Unmanaged.passUnretained(self).toOpaque()
+        // IOKit delivers these through the main run loop. Each iterator must be drained to arm it.
+        IOServiceAddMatchingNotification(port, kIOFirstMatchNotification, Self.lampMatching(), { context, iterator in
+            drainIterator(iterator)
+            guard let context else { return }
+            let connection = Unmanaged<IOKitLampConnection>.fromOpaque(context).takeUnretainedValue()
+            MainActor.assumeIsolated { connection.onAttachmentChange?(true) }
+        }, context, &attachedIterator)
+        drainIterator(attachedIterator)
+        IOServiceAddMatchingNotification(port, kIOTerminatedNotification, Self.lampMatching(), { context, iterator in
+            drainIterator(iterator)
+            guard let context else { return }
+            let connection = Unmanaged<IOKitLampConnection>.fromOpaque(context).takeUnretainedValue()
+            MainActor.assumeIsolated { connection.onAttachmentChange?(false) }
+        }, context, &removedIterator)
+        drainIterator(removedIterator)
+    }
+
+    private func stopWatchingAttachment() {
+        for iterator in [attachedIterator, removedIterator] where iterator != 0 {
+            IOObjectRelease(iterator)
+        }
+        attachedIterator = 0
+        removedIterator = 0
+        if let notificationPort { IONotificationPortDestroy(notificationPort) }
+        notificationPort = nil
+        onAttachmentChange = nil
+    }
+
+    /// Matches the lamp's HID service in the IORegistry.
+    private nonisolated static func lampMatching() -> CFMutableDictionary {
+        let matching = IOServiceMatching(kIOHIDDeviceKey) as NSMutableDictionary
+        matching[kIOHIDVendorIDKey] = LampProtocol.vendorID
+        matching[kIOHIDProductIDKey] = LampProtocol.productID
+        return matching
     }
 
     func open(onReport: @escaping @MainActor ([UInt8]) -> Void) -> Bool {
@@ -84,5 +138,12 @@ final class IOKitLampConnection: LampConnection {
             IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, CFIndex(reportID), bytes.baseAddress!, bytes.count)
         }
         return result == kIOReturnSuccess
+    }
+}
+
+/// Releases every service an IOKit iterator holds, which also arms it for the next notification.
+private func drainIterator(_ iterator: io_iterator_t) {
+    while case let service = IOIteratorNext(iterator), service != 0 {
+        IOObjectRelease(service)
     }
 }

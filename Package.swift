@@ -6,12 +6,16 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "iScreenBarKit", targets: ["iScreenBarKit"]),
-        .library(name: "StudioDisplaySupport", targets: ["StudioDisplaySupport"])
+        .library(name: "StudioDisplaySupport", targets: ["StudioDisplaySupport"]),
+        .executable(name: "iScreenBarMenu", targets: ["iScreenBarMenu"])
     ],
     targets: [
         .target(name: "iScreenBarKit"),
         .target(name: "StudioDisplaySupport", dependencies: ["iScreenBarKit"]),
+        .target(name: "LampControl", dependencies: ["iScreenBarKit"]),
+        .executableTarget(name: "iScreenBarMenu", dependencies: ["iScreenBarKit", "StudioDisplaySupport", "LampControl"]),
         .testTarget(name: "iScreenBarKitTests", dependencies: ["iScreenBarKit"]),
-        .testTarget(name: "StudioDisplaySupportTests", dependencies: ["StudioDisplaySupport"])
+        .testTarget(name: "StudioDisplaySupportTests", dependencies: ["StudioDisplaySupport"]),
+        .testTarget(name: "LampControlTests", dependencies: ["LampControl"])
     ]
 )

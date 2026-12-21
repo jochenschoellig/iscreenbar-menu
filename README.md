@@ -2,8 +2,8 @@
 
 Control a BenQ iScreenBar monitor light from the macOS menu bar.
 
-> **Status: early development.** The lamp library `iScreenBarKit` is in place and tested; the
-> menu bar app is not built yet.
+> **Status: early development.** A first version of the menu bar app works; there is no signed
+> release yet.
 
 iScreenBar Menu does one thing: it controls the lamp. It talks to the iScreenBar directly over
 USB, needs no BenQ software, makes no network connections and collects no data.
@@ -35,7 +35,13 @@ Requires Xcode 26 or later (Swift 6.2).
 swift build
 swift test
 ./scripts/check.sh   # warning-free build, tests, secret and language scan
+./scripts/install-app.sh   # build, install in /Applications and open
 ```
+
+The installed app is called **iScreenBar**. Its menu bar icon appears while the lamp is
+connected over USB. Without a lamp it is shown struck through for three seconds after the lamp
+is unplugged or the app is opened from Finder or Spotlight, and stays while its menu is open.
+With **Open at Login** the app starts hidden and waits for the lamp; it does not poll.
 
 `iScreenBarKit` is the interface to the lamp and nothing else. Its documentation, including the
 USB report format, is in `Sources/iScreenBarKit/iScreenBarKit.docc` and in the source comments;

@@ -24,8 +24,15 @@ public final class LampDevice {
     /// Called on the main thread with every status report that differs from ``status``.
     public var onStatusChange: ((LampStatus) -> Void)?
 
-    /// Whether a lamp was found and opened at the last connection attempt.
-    public private(set) var isConnected = false
+    /// Whether a lamp is connected: found and opened at the last connection attempt, and not
+    /// removed since.
+    public private(set) var isConnected = false {
+        didSet { if isConnected != oldValue { onConnectionChange?(isConnected) } }
+    }
+
+    /// Called on the main thread when ``isConnected`` changes, for example when the lamp is
+    /// plugged in or unplugged. macOS reports both as events; nothing is polled.
+    public var onConnectionChange: ((Bool) -> Void)?
 
     private let connection: LampConnection
     /// Callers of ``fetchStatus(timeout:)`` waiting for the next status report.
@@ -39,6 +46,7 @@ public final class LampDevice {
     init(connection: LampConnection) {
         self.connection = connection
         isConnected = open()
+        connection.watchAttachment { [weak self] isAttached in self?.attachmentChanged(isAttached) }
     }
 
     isolated deinit {
@@ -90,6 +98,24 @@ public final class LampDevice {
         isConnected = open()
         if !isConnected { status = nil }
         return isConnected
+    }
+
+    private func attachmentChanged(_ isAttached: Bool) {
+        if isAttached {
+            guard !isConnected else { return }
+            if !reconnect() {
+                // The HID interface can appear a moment after the USB device; try once more.
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(1))
+                    guard let self, !self.isConnected else { return }
+                    self.reconnect()
+                }
+            }
+        } else {
+            connection.close()
+            isConnected = false
+            status = nil
+        }
     }
 
     private func open() -> Bool {
