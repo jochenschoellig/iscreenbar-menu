@@ -1,0 +1,57 @@
+# iScreenBar Menu
+
+Control a BenQ iScreenBar monitor light from the macOS menu bar.
+
+> **Status: early development.** The lamp library `iScreenBarKit` is in place and tested; the
+> menu bar app is not built yet.
+
+iScreenBar Menu does one thing: it controls the lamp. It talks to the iScreenBar directly over
+USB, needs no BenQ software, makes no network connections and collects no data.
+
+## Planned features
+
+- Power, brightness and colour temperature
+- The lamp's own auto light and presence detection (away time, sensitivity)
+- Video mode
+- Saved scenes
+- Shortcuts actions and desktop widgets
+
+Features that depend on other devices, such as syncing with a display or with smart lights,
+are deliberately out of scope.
+
+## Requirements
+
+- macOS 14 or later
+- BenQ iScreenBar connected over USB (USB VID 0x04A5, PID 0x2501). Other ScreenBar models
+  have not been tested.
+
+## Development
+
+Requires Xcode 26 or later (Swift 6.2).
+
+```bash
+swift build
+swift test
+./scripts/check.sh   # warning-free build, tests, secret and language scan
+```
+
+`iScreenBarKit` is the interface to the lamp and nothing else. Its documentation, including the
+USB report format, is in `Sources/iScreenBarKit/iScreenBarKit.docc` and in the source comments;
+in Xcode, choose Product › Build Documentation. See [AGENTS.md](AGENTS.md) for the project's rules.
+
+## Acknowledgements
+
+The USB protocol of the iScreenBar was worked out in two earlier open-source projects. This app
+is a new implementation, but it builds on their work:
+
+- [rogerbush007-a11y/iScreenBar-StudioDisplay-Sync](https://github.com/rogerbush007-a11y/iScreenBar-StudioDisplay-Sync),
+  the original utility that first controlled the lamp over USB HID
+- [alexcding/iScreenBar-StudioDisplay-Sync](https://github.com/alexcding/iScreenBar-StudioDisplay-Sync),
+  a fork with a redesigned native menu and localization
+
+Both are published under the MIT licence; the notice is included in [LICENSE](LICENSE).
+
+## Licence and trademarks
+
+MIT, see [LICENSE](LICENSE). iScreenBar Menu is an independent project, not affiliated with or
+endorsed by BenQ or Apple; see [NOTICE.md](NOTICE.md).

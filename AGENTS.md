@@ -1,0 +1,59 @@
+# AGENTS.md
+
+Instructions for AI coding agents working on this repository: iScreenBar Menu, a macOS menu bar
+app that controls a BenQ iScreenBar monitor light over USB HID. Public repository, MIT licence.
+
+## Scope (binding)
+
+- The app controls the lamp and nothing else: power, brightness, colour temperature, the lamp's
+  own auto light and presence detection, video mode, saved scenes, Shortcuts actions and widgets.
+- Out of scope, also not as a hidden or debug option: network access of any kind (including smart
+  lights), integration with displays or other devices, private Apple frameworks, analytics,
+  telemetry. Proposing a feature outside this list needs the maintainer's consent first.
+- Talk only to the USB device with VID `0x04A5` / PID `0x2501`.
+
+## Structure
+
+| Path | Contents |
+|---|---|
+| `Sources/iScreenBarKit` | The interface to the iScreenBar and nothing else; public API documented in DocC |
+| `Sources/iScreenBarKit/LampProtocol.swift` | Pure protocol: `LampCommand` → output report, status report → `LampStatus`. No I/O |
+| `Sources/iScreenBarKit/LampConnection.swift` | Internal transport protocol and its IOKit HID implementation |
+| `Sources/iScreenBarKit/LampDevice.swift` | Public connection: send with one retry after reconnecting, status callbacks (main actor) |
+| `Sources/iScreenBarKit/iScreenBarKit.docc` | DocC overview: usage, lamp behaviour, origin of the protocol |
+| `Tests/iScreenBarKitTests` | Swift Testing: exact bytes of every command, status decoding, `LampDevice` against a fake connection |
+| `scripts/check.sh` | Build without warnings, tests, secret scan, CJK text scan; CI runs it |
+
+`iScreenBarKit` stays limited to this one product's interface: no app state, scenes or UI. Those
+belong to the app layer that will build on it.
+
+Planned: the menu bar app, then App Intents and a widget extension. The widget extension is
+sandboxed and must not open the USB device itself; the running app stays the only process that
+talks to the lamp.
+
+## Rules
+
+- **Hardware claims need observation.** A successful build, a `kIOReturnSuccess` or a status
+  read-back does not prove that the light changed. Say what was observed and by whom; if nobody
+  looked at the lamp, say so.
+- **Protocol changes need tests.** Every command has a test with its exact bytes. Do not change
+  the bytes of a command that is known to work without a recorded observation.
+- **Keep the attribution.** The third-party notice in `LICENSE` and the acknowledgements in
+  `README.md` stay as long as code derived from the earlier projects remains.
+- **No secrets or personal data in the repository**: no tokens, keys, home directory paths, serial
+  numbers or logs from a real machine. Tests use made-up reports.
+- Swift 6 language mode, strict concurrency, no warnings, no third-party dependencies without
+  consent.
+- **English only** in code, comments, logs, documentation and user-facing text for now; no
+  Chinese, Japanese or Korean text (`check.sh` enforces this). Localizations need the
+  maintainer's consent.
+- Every public symbol of `iScreenBarKit` has a documentation comment.
+- Run `./scripts/check.sh` before declaring work done; report failures with their output.
+- BenQ and Apple names only to describe compatibility (see `NOTICE.md`); no BenQ artwork or logos.
+
+## Working with the maintainer
+
+- Communicate in German. Code, comments, commits and documentation in English.
+- Ask only one question per message.
+- Commit, push, create repositories, merge and release only when asked.
+- Git email `4106653+jochenschoellig@users.noreply.github.com`.
