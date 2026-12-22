@@ -12,11 +12,6 @@ public protocol LampMenuHost: AnyObject {
     /// Whether a Studio Display is connected; Sleep Sync is offered only then.
     var isStudioDisplayConnected: Bool { get }
     var isSleepSyncEnabled: Bool { get set }
-    var opensAtLogin: Bool { get }
-    /// Why the last Open at Login change did not work, if it did not.
-    var openAtLoginProblem: String? { get }
-    func setOpensAtLogin(_ enabled: Bool)
-    func openLoginItemsSettings()
 }
 
 /// The menu of the menu bar icon: a standard menu laid out like Apple's own menu bar menus.
@@ -39,7 +34,6 @@ public final class LampMenu: NSObject, NSMenuDelegate {
     private var sensitivityItem = NSMenuItem()
     private var awayChoices: [(view: MenuChoiceView, minutes: Int)] = []
     private var sensitivityChoices: [(view: MenuChoiceView, sensitivity: PresenceSensitivity)] = []
-    private var loginItemsSettingsItem = NSMenuItem()
     private let brightnessRow: SliderRowView
     private let colorTemperatureRow: SliderRowView
 
@@ -124,15 +118,6 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         sensitivityItem = add(submenu(localized("Sensitivity"), choices: sensitivityChoices.map(\.view)))
         presenceItems = [awayItem, sensitivityItem]
 
-        add(.separator())
-        add(row {
-            SwitchRow(title: localized("Open at Login"),
-                      isOn: Binding(get: { controller.opensAtLogin }, set: { controller.setOpensAtLogin($0) }),
-                      help: localized("Starts hidden at login and shows the icon while the lamp is connected."))
-        })
-        loginItemsSettingsItem = add(NSMenuItem(title: localized("Login Items & Extensions…"), action: #selector(openLoginItemsSettings),
-                                                keyEquivalent: ""))
-        loginItemsSettingsItem.target = self
         add(.separator())
         add(NSMenuItem(title: localized("Quit iScreenBar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
@@ -226,9 +211,6 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             let sensitivity = lamp.presenceSensitivity
             sensitivityChoices.forEach { $0.view.isChecked = $0.sensitivity == sensitivity }
             setTitle(of: sensitivityItem, localized("Sensitivity"), value: Self.title(of: sensitivity))
-            let problem = controller.openAtLoginProblem
-            setHidden(loginItemsSettingsItem, problem == nil)
-            if loginItemsSettingsItem.toolTip != problem { loginItemsSettingsItem.toolTip = problem }
         } onChange: { [weak self] in
             RunLoop.main.perform(inModes: [.common]) {
                 MainActor.assumeIsolated { self?.update() }
@@ -258,13 +240,6 @@ public final class LampMenu: NSObject, NSMenuDelegate {
     /// Changes an item only when needed: every change makes an open menu lay out its items again.
     private func setHidden(_ item: NSMenuItem, _ hidden: Bool) {
         if item.isHidden != hidden { item.isHidden = hidden }
-    }
-
-
-    // MARK: Actions
-
-    @objc private func openLoginItemsSettings() {
-        controller.openLoginItemsSettings()
     }
 }
 

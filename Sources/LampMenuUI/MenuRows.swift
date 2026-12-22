@@ -9,7 +9,6 @@ enum MenuMetrics {
     static let inset: CGFloat = 14
     static let titleHeight: CGFloat = 32
     static let rowHeight: CGFloat = 34
-    static let switchRowHeight: CGFloat = 32
     static let noteHeight: CGFloat = 18
     static let headerHeight: CGFloat = 22
     static let sliderHeight: CGFloat = 30
@@ -342,24 +341,6 @@ final class MenuChoiceView: NSView {
     }
 
     override func accessibilityValue() -> Any? { isChecked ? 1 : 0 }
-}
-
-/// A row with text and a switch on the right.
-struct SwitchRow: View {
-    var title: String
-    var isOn: Binding<Bool>
-    var help: String?
-
-    var body: some View {
-        HStack {
-            Text(title).font(.system(size: MenuMetrics.fontSize))
-            Spacer()
-            Toggle(title, isOn: isOn).labelsHidden().toggleStyle(MenuSwitchStyle())
-        }
-        .padding(.horizontal, MenuMetrics.inset)
-        .frame(width: MenuMetrics.width, height: MenuMetrics.switchRowHeight)
-        .help(help ?? "")
-    }
 }
 
 /// The switch of Apple's menus, 53 × 24 pt as in the Wi-Fi menu. The standard switch draws grey

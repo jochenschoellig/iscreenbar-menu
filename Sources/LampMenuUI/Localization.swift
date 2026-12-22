@@ -17,10 +17,3 @@ private let localizedBundle: Bundle = {
         .flatMap(Bundle.init(path:)) ?? .module
 }()
 
-/// Text that the app shows outside the menu, in the user's language.
-public enum LampMenuText {
-    /// Why Open at Login does not work yet: macOS waits for the user's approval.
-    public static var openAtLoginNeedsApproval: String {
-        localized("Allow iScreenBar in System Settings › General › Login Items & Extensions.")
-    }
-}

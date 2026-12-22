@@ -18,10 +18,6 @@
 "Low" = "Low";
 "Medium" = "Medium";
 "High" = "High";
-"Open at Login" = "Open at Login";
-"Starts hidden at login and shows the icon while the lamp is connected." = "Starts hidden at login and shows the icon while the lamp is connected.";
-"Login Items & Extensions…" = "Login Items & Extensions…";
-"Allow iScreenBar in System Settings › General › Login Items & Extensions." = "Allow iScreenBar in System Settings › General › Login Items & Extensions.";
 "Quit iScreenBar" = "Quit iScreenBar";
 "On" = "On";
 "Off" = "Off";

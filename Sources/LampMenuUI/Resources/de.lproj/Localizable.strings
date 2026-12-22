@@ -18,10 +18,6 @@
 "Low" = "Niedrig";
 "Medium" = "Mittel";
 "High" = "Hoch";
-"Open at Login" = "Bei der Anmeldung öffnen";
-"Starts hidden at login and shows the icon while the lamp is connected." = "Startet bei der Anmeldung unsichtbar und zeigt das Symbol, solange die Lampe verbunden ist.";
-"Login Items & Extensions…" = "Anmeldeobjekte & Erweiterungen …";
-"Allow iScreenBar in System Settings › General › Login Items & Extensions." = "Erlaube iScreenBar in Systemeinstellungen › Allgemein › Anmeldeobjekte & Erweiterungen.";
 "Quit iScreenBar" = "iScreenBar beenden";
 "On" = "Ein";
 "Off" = "Aus";

@@ -7,7 +7,7 @@ import ServiceManagement
 import StudioDisplaySupport
 
 /// Puts the app together: the lamp connection, the model the menu shows, Sleep Sync, the menu
-/// bar icon's visibility and Open at Login. Reacts to events only: display wake, display
+/// bar icon's visibility and the login item. Reacts to events only: display wake, display
 /// configuration changes, the lamp being plugged in or out, and the user opening the app.
 @MainActor
 @Observable
@@ -34,11 +34,6 @@ final class AppController: LampMenuHost {
         set { if !newValue { iconVisibility.userHidIcon() } }
     }
 
-    /// Whether the app opens at login, as registered with macOS.
-    private(set) var opensAtLogin = false
-    /// Why the last Open at Login change did not work, if it did not.
-    private(set) var openAtLoginProblem: String?
-
     @ObservationIgnored private let device: LampDevice
     @ObservationIgnored private let settings: LampSettings
     @ObservationIgnored private let sleepSync: SleepSync
@@ -55,7 +50,7 @@ final class AppController: LampMenuHost {
         isStudioDisplayConnected = StudioDisplay.isConnected()
         isSleepSyncEnabled = settings.isSleepSyncEnabled
         updateSleepSync()
-        updateOpenAtLoginState()
+        addLoginItemOnce()
         lamp.onConnectionChange = { [iconVisibility] in iconVisibility.lampConnectionChanged($0) }
 
         let workspace = NSWorkspace.shared.notificationCenter
@@ -81,31 +76,17 @@ final class AppController: LampMenuHost {
         iconVisibility.userOpenedApp()
     }
 
-    /// Turns Open at Login on or off with macOS.
-    func setOpensAtLogin(_ enabled: Bool) {
+    /// Adds the app to the login items on its first launch, so that it starts hidden at login
+    /// and waits for the lamp. Never again after that: whoever removes it in System Settings ›
+    /// General › Login Items & Extensions keeps it removed. If macOS refuses, the next launch
+    /// tries again.
+    private func addLoginItemOnce() {
+        guard !settings.hasAddedLoginItem else { return }
         do {
-            if enabled {
-                try SMAppService.mainApp.register()
-            } else {
-                try SMAppService.mainApp.unregister()
-            }
-            openAtLoginProblem = nil
+            try SMAppService.mainApp.register()
+            settings.hasAddedLoginItem = true
         } catch {
-            openAtLoginProblem = error.localizedDescription
-        }
-        updateOpenAtLoginState()
-    }
-
-    /// Opens Login Items in System Settings, where the user approves or removes the app.
-    func openLoginItemsSettings() {
-        SMAppService.openSystemSettingsLoginItems()
-    }
-
-    private func updateOpenAtLoginState() {
-        let status = SMAppService.mainApp.status
-        opensAtLogin = status == .enabled
-        if status == .requiresApproval {
-            openAtLoginProblem = LampMenuText.openAtLoginNeedsApproval
+            // Nothing to show: the app works the same without the login item.
         }
     }
 

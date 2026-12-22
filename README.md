@@ -42,7 +42,9 @@ swift test
 The installed app is called **iScreenBar**. Its menu bar icon appears while the lamp is
 connected over USB. Without a lamp it is shown dimmed for three seconds after the lamp is
 unplugged or the app is opened from Finder or Spotlight, and stays while its menu is open.
-With **Open at Login** the app starts hidden and waits for the lamp; it does not poll.
+On its first launch the app adds itself to the login items, so that it starts hidden at login
+and waits for the lamp; it does not poll. Removing it in System Settings › General › Login Items
+& Extensions stays removed: the app does not add itself again.
 
 The menu looks like the system's own menu bar menus, such as Wi-Fi or Battery: a switch for the
 light, sliders for brightness and colour temperature, auto light, video mode, Sleep Sync on a

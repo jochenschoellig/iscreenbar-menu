@@ -18,10 +18,6 @@
 "Low" = "Faible";
 "Medium" = "Moyenne";
 "High" = "Élevée";
-"Open at Login" = "Ouvrir avec la session";
-"Starts hidden at login and shows the icon while the lamp is connected." = "Démarre en arrière-plan à l’ouverture de session et affiche l’icône tant que la lampe est connectée.";
-"Login Items & Extensions…" = "Ouverture et extensions…";
-"Allow iScreenBar in System Settings › General › Login Items & Extensions." = "Autorisez iScreenBar dans Réglages Système › Général › Ouverture et extensions.";
 "Quit iScreenBar" = "Quitter iScreenBar";
 "On" = "Activé";
 "Off" = "Désactivé";

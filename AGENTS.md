@@ -28,7 +28,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Sources/iScreenBarKit/iScreenBarKit.docc` | DocC overview: usage, lamp behaviour, origin of the protocol |
 | `Sources/StudioDisplaySupport` | Studio Display detection (public CoreGraphics/AppKit) and `SleepSync`, event-driven through workspace notifications |
 | `Sources/LampControl` | App logic: `LampModel` (state and actions the menu uses, no polling), `LampSettings` (all `UserDefaults` keys) |
-| `Sources/iScreenBarMenu` | The menu bar app: `AppController` wires lamp, model, Sleep Sync and Open at Login to events; `StatusItemController` owns the menu bar icon and its menu |
+| `Sources/iScreenBarMenu` | The menu bar app: `AppController` wires lamp, model, Sleep Sync and the login item to events; `StatusItemController` owns the menu bar icon and its menu |
 | `Sources/LampMenuUI/LampMenu.swift` | The menu, shared by app and demo: a standard `NSMenu` laid out like Apple's own menu bar menus (Wi-Fi, Battery, Keyboard Brightness); items that do not apply are hidden, following the observed state. `LampMenuHost` is what it needs besides the lamp |
 | `Sources/LampMenuUI/MenuRows.swift` | The menu's rows and `MenuMetrics`, measured on Apple's menus. Compare any change against those menus in light and dark mode |
 | `Sources/LampMenuUI/MenuBarIcon.swift` | The menu bar icon (SF Symbols only) |

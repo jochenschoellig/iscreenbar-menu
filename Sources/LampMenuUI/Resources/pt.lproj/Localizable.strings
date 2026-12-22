@@ -18,10 +18,6 @@
 "Low" = "Baixa";
 "Medium" = "Média";
 "High" = "Alta";
-"Open at Login" = "Abrir no Início da Sessão";
-"Starts hidden at login and shows the icon while the lamp is connected." = "Abre oculto no início da sessão e mostra o ícone enquanto a luminária estiver conectada.";
-"Login Items & Extensions…" = "Itens de Início de Sessão e Extensões…";
-"Allow iScreenBar in System Settings › General › Login Items & Extensions." = "Permita o iScreenBar em Ajustes do Sistema › Geral › Itens de Início de Sessão e Extensões.";
 "Quit iScreenBar" = "Encerrar iScreenBar";
 "On" = "Ativado";
 "Off" = "Desativado";

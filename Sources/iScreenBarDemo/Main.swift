@@ -84,7 +84,6 @@ struct DemoControls: View {
                 Toggle("Lamp connected", isOn: Binding(get: { host.lamp.isConnected },
                                                        set: { host.device.setConnected($0) }))
                 Toggle("Studio Display connected", isOn: $host.isStudioDisplayConnected)
-                Toggle("Open at Login fails", isOn: $host.simulatesOpenAtLoginProblem)
             } footer: {
                 Text("Open the menu with the button or the desk lamp in the menu bar. This demo simulates the lamp and never talks to a real one.")
                     .foregroundStyle(.secondary)
