@@ -1,6 +1,7 @@
 import AppKit
 import iScreenBarKit
 import LampControl
+import LampMenuUI
 import Observation
 import ServiceManagement
 import StudioDisplaySupport
@@ -10,7 +11,7 @@ import StudioDisplaySupport
 /// configuration changes, the lamp being plugged in or out, and the user opening the app.
 @MainActor
 @Observable
-final class AppController {
+final class AppController: LampMenuHost {
     let lamp: LampModel
 
     /// Whether a Studio Display is connected; Sleep Sync is offered only then.

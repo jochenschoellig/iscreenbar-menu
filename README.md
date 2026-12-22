@@ -23,7 +23,7 @@ syncing with smart lights, are deliberately out of scope.
 
 ## Requirements
 
-- macOS 14 or later
+- macOS 26 or later
 - BenQ iScreenBar connected over USB (USB VID 0x04A5, PID 0x2501). Other ScreenBar models
   have not been tested.
 
@@ -39,9 +39,16 @@ swift test
 ```
 
 The installed app is called **iScreenBar**. Its menu bar icon appears while the lamp is
-connected over USB. Without a lamp it is shown struck through for three seconds after the lamp
-is unplugged or the app is opened from Finder or Spotlight, and stays while its menu is open.
+connected over USB. Without a lamp it is shown dimmed for three seconds after the lamp is
+unplugged or the app is opened from Finder or Spotlight, and stays while its menu is open.
 With **Open at Login** the app starts hidden and waits for the lamp; it does not poll.
+
+The menu looks like the system's own menu bar menus, such as Wi-Fi or Battery: a switch for the
+light, sliders for brightness and colour temperature, auto light, video mode, Sleep Sync on a
+Studio Display, and presence detection with its settings.
+
+To work on the menu without a lamp, run `scripts/run-demo.sh`. It shows the same menu with a
+simulated lamp and a window that plugs the simulated lamp in and out.
 
 `iScreenBarKit` is the interface to the lamp and nothing else. Its documentation, including the
 USB report format, is in `Sources/iScreenBarKit/iScreenBarKit.docc` and in the source comments;
