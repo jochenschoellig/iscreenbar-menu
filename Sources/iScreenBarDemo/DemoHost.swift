@@ -17,6 +17,11 @@ final class DemoHost: LampMenuHost {
     var isStudioDisplayConnected = true
     var isSleepSyncEnabled = true
 
+    /// The state the menu bar icon shows for the simulated lamp.
+    var iconState: MenuBarIcon.State {
+        !lamp.isConnected ? .notConnected : lamp.status?.isOn == true ? .on : .off
+    }
+
     init() {
         let device = SimulatedLamp(isConnected: true)
         self.device = device

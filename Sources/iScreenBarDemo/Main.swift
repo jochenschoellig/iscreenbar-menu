@@ -56,13 +56,29 @@ final class Demo: NSObject, NSWindowDelegate {
     /// Keeps the icon in step with the simulated lamp (no polling).
     private func updateIcon() {
         withObservationTracking {
-            let lamp = host.lamp
-            let state: MenuBarIcon.State = !lamp.isConnected ? .notConnected : lamp.status?.isOn == true ? .on : .off
+            let state = host.iconState
             statusItem.button?.image = MenuBarIcon.image(for: state)
             statusItem.button?.appearsDisabled = MenuBarIcon.isDimmed(state)
         } onChange: { [weak self] in
             Task { @MainActor in self?.updateIcon() }
         }
+    }
+}
+
+/// The menu bar icon on a strip of a dark menu bar, for a full menu bar that hides the real one.
+/// Dimmed about as much as macOS dims a disabled menu bar item.
+struct MenuBarIconPreview: View {
+    var state: MenuBarIcon.State
+
+    var body: some View {
+        Image(nsImage: MenuBarIcon.image(for: state))
+            .renderingMode(.template)
+            .foregroundStyle(.white)
+            .opacity(MenuBarIcon.isDimmed(state) ? 0.5 : 1)
+            .frame(width: 40, height: 24)
+            .background(.black, in: RoundedRectangle(cornerRadius: 6))
+            .environment(\.colorScheme, .dark)
+            .accessibilityLabel(MenuBarIcon.description(for: state))
     }
 }
 
@@ -85,12 +101,15 @@ struct DemoControls: View {
                                                        set: { host.device.setConnected($0) }))
                 Toggle("Studio Display connected", isOn: $host.isStudioDisplayConnected)
             } footer: {
-                Text("Open the menu with the button or the desk lamp in the menu bar. This demo simulates the lamp and never talks to a real one.")
+                Text("Open the menu with the button or the lamp icon in the menu bar; the icon beside the button shows what it looks like. This demo simulates the lamp and never talks to a real one.")
                     .foregroundStyle(.secondary)
             }
             Section {
-                Button("Show Menu", action: showMenu)
-                    .frame(maxWidth: .infinity, alignment: .center)
+                HStack(spacing: 12) {
+                    MenuBarIconPreview(state: host.iconState)
+                    Button("Show Menu", action: showMenu)
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
             }
             Section("Simulated lamp") {
                 LabeledContent("Light", value: host.lamp.status.map { $0.isOn ? "On" : "Off" } ?? "–")
