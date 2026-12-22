@@ -35,6 +35,8 @@ public final class LampMenu: NSObject, NSMenuDelegate {
     private var connectedItems: [NSMenuItem] = []
     private var sleepSyncItem = NSMenuItem()
     private var presenceItems: [NSMenuItem] = []
+    private var awayItem = NSMenuItem()
+    private var sensitivityItem = NSMenuItem()
     private var awayChoices: [(view: MenuChoiceView, minutes: Int)] = []
     private var sensitivityChoices: [(view: MenuChoiceView, sensitivity: PresenceSensitivity)] = []
     private var loginItemsSettingsItem = NSMenuItem()
@@ -112,15 +114,14 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             }
         }))
         awayChoices = LampSettings.awayMinuteOptions.map { minutes in
-            (MenuChoiceView(title: "\(minutes) min") { lamp.presenceAwayMinutes = minutes }, minutes)
+            (MenuChoiceView(title: Self.title(ofMinutes: minutes)) { lamp.presenceAwayMinutes = minutes }, minutes)
         }
         sensitivityChoices = PresenceSensitivity.allCases.map { sensitivity in
             (MenuChoiceView(title: Self.title(of: sensitivity)) { lamp.presenceSensitivity = sensitivity }, sensitivity)
         }
-        presenceItems = [
-            add(submenu("Turn Off After", choices: awayChoices.map(\.view))),
-            add(submenu("Sensitivity", choices: sensitivityChoices.map(\.view)))
-        ]
+        awayItem = add(submenu("Turn Off After", choices: awayChoices.map(\.view)))
+        sensitivityItem = add(submenu("Sensitivity", choices: sensitivityChoices.map(\.view)))
+        presenceItems = [awayItem, sensitivityItem]
 
         add(.separator())
         add(row {
@@ -185,6 +186,10 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         return item
     }
 
+    private static func title(ofMinutes minutes: Int) -> String {
+        "\(minutes) min"
+    }
+
     private static func title(of sensitivity: PresenceSensitivity) -> String {
         switch sensitivity {
         case .low: "Low"
@@ -208,8 +213,10 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             presenceItems.forEach { setHidden($0, !showsPresence) }
             let minutes = lamp.presenceAwayMinutes
             awayChoices.forEach { $0.view.isChecked = $0.minutes == minutes }
+            setTitle(of: awayItem, "Turn Off After", value: Self.title(ofMinutes: minutes))
             let sensitivity = lamp.presenceSensitivity
             sensitivityChoices.forEach { $0.view.isChecked = $0.sensitivity == sensitivity }
+            setTitle(of: sensitivityItem, "Sensitivity", value: Self.title(of: sensitivity))
             let problem = controller.openAtLoginProblem
             setHidden(loginItemsSettingsItem, problem == nil)
             if loginItemsSettingsItem.toolTip != problem { loginItemsSettingsItem.toolTip = problem }
@@ -218,6 +225,25 @@ public final class LampMenu: NSObject, NSMenuDelegate {
                 MainActor.assumeIsolated { self?.update() }
             }
         }
+    }
+
+    /// Where the value of a submenu item ends, measured from the start of its title: a little
+    /// before the submenu's arrow.
+    private static let valueTabLocation: CGFloat = 214
+
+    /// Gives a submenu item its title and, on the right in secondary text, the current value.
+    private func setTitle(of item: NSMenuItem, _ title: String, value: String) {
+        guard item.attributedTitle?.string != "\(title)\t\(value)" else { return }
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.tabStops = [NSTextTab(textAlignment: .right, location: Self.valueTabLocation)]
+        let font = NSFont.menuFont(ofSize: 0)
+        let text = NSMutableAttributedString(string: "\(title)\t", attributes: [.font: font, .paragraphStyle: paragraph])
+        text.append(NSAttributedString(string: value, attributes: [
+            // The menu draws this colour in white while the item is highlighted.
+            .font: font, .paragraphStyle: paragraph, .foregroundColor: NSColor.secondaryLabelColor
+        ]))
+        item.title = title
+        item.attributedTitle = text
     }
 
     /// Changes an item only when needed: every change makes an open menu lay out its items again.
