@@ -20,6 +20,10 @@ if [[ "${ALLOW_DIRTY:-0}" != 1 && -n "$(git status --porcelain)" ]]; then
   echo "The working tree has uncommitted changes; commit them first (or set ALLOW_DIRTY=1 to try)." >&2
   exit 1
 fi
+version=$(sed -n 's/^MARKETING_VERSION *= *//p' Config/Project.xcconfig)
+if ! scripts/changelog-section.py "$version" > /dev/null; then
+  exit 1
+fi
 if [[ ! -f Config/Local.xcconfig ]]; then
   echo "Config/Local.xcconfig is missing; copy Config/Local.xcconfig.example and enter your team ID." >&2
   exit 1

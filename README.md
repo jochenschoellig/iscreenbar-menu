@@ -2,22 +2,28 @@
 
 Control a BenQ iScreenBar monitor light from the macOS menu bar.
 
-> **Status: early development.** A first version of the menu bar app works; there is no signed
-> release yet.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.png">
+    <img src="docs/images/menu-light.png" width="347" alt="The menu: a switch for the light, sliders for brightness and colour temperature, and the modes auto light, video mode, Sleep Sync and presence detection">
+  </picture>
+</p>
 
 iScreenBar Menu does one thing: it controls the lamp. It talks to the iScreenBar directly over
 USB, needs no BenQ software, makes no network connections and collects no data.
 
-## Planned features
+## Features
 
 - Power, brightness and colour temperature
 - The lamp's own auto light and presence detection (away time, sensitivity)
 - Video mode
-- In English, German, French, Spanish and Portuguese, following the language set in macOS
-- Saved scenes
-- Shortcuts actions and desktop widgets
 - **Sleep Sync on a Studio Display:** the lamp turns off when the displays sleep and back on when
   they wake. Offered only when a Studio Display is connected; on an iMac it is not needed.
+- A menu bar symbol of the lamp that shows whether the light is bright, dim or off. The icon
+  appears while the lamp is plugged in and hides a few seconds after it is unplugged.
+- In English, German, French, Spanish and Portuguese, following the language set in macOS
+
+Planned: saved scenes, Shortcuts actions, desktop widgets and Control Center controls.
 
 Other features that depend on other devices, such as following a display's brightness or
 syncing with smart lights, are deliberately out of scope.
@@ -27,6 +33,21 @@ syncing with smart lights, are deliberately out of scope.
 - macOS 26 or later on a Mac with Apple silicon
 - BenQ iScreenBar connected over USB (USB VID 0x04A5, PID 0x2501). Other ScreenBar models
   have not been tested.
+
+## Install
+
+1. Download `iScreenBar-Menu-<version>.zip` from the
+   [latest release](https://github.com/jochenschoellig/iscreenbar-menu/releases/latest). The app
+   is signed with Developer ID and notarized by Apple.
+2. Open the ZIP and move **iScreenBar Menu** to the Applications folder.
+3. Open it. Its icon appears in the menu bar while the lamp is connected over USB.
+
+On its first launch the app adds itself to the login items, so that it starts hidden at login and
+waits for the lamp; it does not poll. You can remove it in System Settings › General › Login
+Items & Extensions; it does not add itself again.
+
+To uninstall, quit the app from its menu, move it from the Applications folder to the Trash and,
+if you like, remove its settings with `defaults delete io.github.jochenschoellig.iscreenbar-menu`.
 
 ## Development
 
@@ -44,19 +65,16 @@ swift test
 ./scripts/install-app.sh   # build, install in /Applications and open
 ```
 
-The installed app is called **iScreenBar Menu**. Its menu bar icon appears while the lamp is
-connected over USB. Without a lamp it is shown dimmed for three seconds after the lamp is
-unplugged or the app is opened from Finder or Spotlight, and stays while its menu is open.
-On its first launch the app adds itself to the login items, so that it starts hidden at login
-and waits for the lamp; it does not poll. Removing it in System Settings › General › Login Items
-& Extensions stays removed: the app does not add itself again.
-
-The menu looks like the system's own menu bar menus, such as Wi-Fi or Battery: a switch for the
-light, sliders for brightness and colour temperature, auto light, video mode, Sleep Sync on a
-Studio Display, and presence detection with its settings.
+Without a lamp, the menu bar icon is shown dimmed for three seconds after the lamp is unplugged
+or the app is opened from Finder or Spotlight, and stays while its menu is open. The menu looks
+like the system's own menu bar menus, such as Wi-Fi or Battery.
 
 To work on the menu without a lamp, run `scripts/run-demo.sh`. It shows the same menu with a
-simulated lamp and a window that plugs the simulated lamp in and out.
+simulated lamp and a window that plugs the simulated lamp in and out; add
+`-DemoAppearance dark` or `-AppleLanguages '(de)'` to see another appearance or language.
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md). `scripts/release.sh` builds a signed and
+notarized release; see the script for what it needs.
 
 `iScreenBarKit` is the interface to the lamp and nothing else. Its documentation, including the
 USB report format, is in `Sources/iScreenBarKit/iScreenBarKit.docc` and in the source comments;
