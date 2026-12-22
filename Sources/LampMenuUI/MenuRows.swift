@@ -329,6 +329,64 @@ final class SubmenuRowView: NSView {
     }
 }
 
+/// An item that runs an action, laid out like a standard one with its key equivalent on the
+/// right, but highlighted grey like the rows above it: a standard item is always highlighted in
+/// the accent colour. The key equivalent is only shown here; a hidden standard item handles it.
+final class ActionRowView: NSView {
+    private let title: String
+    private let keyEquivalent: String
+    private let action: @MainActor @Sendable () -> Void
+    /// Measured on the standard item.
+    private static let height: CGFloat = 24
+    private static let titleX: CGFloat = 16
+    private static let keyEquivalentTrailing: CGFloat = 18
+
+    init(title: String, keyEquivalent: String, action: @escaping @MainActor @Sendable () -> Void) {
+        self.title = title
+        self.keyEquivalent = keyEquivalent
+        self.action = action
+        super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: Self.height))
+        autoresizingMask = [.width]
+        setAccessibilityElement(true)
+        setAccessibilityRole(.menuItem)
+        setAccessibilityLabel(title)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    private static var font: NSFont { .menuFont(ofSize: 0) }
+
+    override func draw(_ dirtyRect: NSRect) {
+        if enclosingMenuItem?.isHighlighted == true {
+            NSColor.quaternaryLabelColor.setFill()
+            NSBezierPath(roundedRect: bounds.insetBy(dx: 5, dy: 0), xRadius: 8, yRadius: 8).fill()
+        }
+        let titleAttributes: [NSAttributedString.Key: Any] = [.font: Self.font, .foregroundColor: NSColor.labelColor]
+        let size = (title as NSString).size(withAttributes: titleAttributes)
+        let y = ((bounds.height - size.height) / 2).rounded()
+        (title as NSString).draw(at: NSPoint(x: Self.titleX, y: y), withAttributes: titleAttributes)
+        let keyAttributes: [NSAttributedString.Key: Any] = [.font: Self.font, .foregroundColor: NSColor.tertiaryLabelColor]
+        let keyWidth = (keyEquivalent as NSString).size(withAttributes: keyAttributes).width
+        (keyEquivalent as NSString).draw(at: NSPoint(x: bounds.width - Self.keyEquivalentTrailing - keyWidth, y: y),
+                                         withAttributes: keyAttributes)
+    }
+
+    override func mouseUp(with event: NSEvent) { perform() }
+
+    override func accessibilityPerformPress() -> Bool {
+        perform()
+        return true
+    }
+
+    /// Closes the menu first, as a standard item does, then runs the action.
+    private func perform() {
+        enclosingMenuItem?.menu?.cancelTracking()
+        let action = action
+        RunLoop.main.perform { MainActor.assumeIsolated { action() } }
+    }
+}
+
 /// A choice in a submenu, with a checkmark while chosen, drawn like a standard menu item.
 /// Choosing it keeps the menu open, unlike a standard item, so that a change can be followed
 /// in the menu.
