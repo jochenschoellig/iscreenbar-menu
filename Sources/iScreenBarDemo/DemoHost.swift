@@ -19,7 +19,7 @@ final class DemoHost: LampMenuHost {
 
     /// The state the menu bar icon shows for the simulated lamp.
     var iconState: MenuBarIcon.State {
-        !lamp.isConnected ? .notConnected : lamp.status?.isOn == true ? .on : .off
+        MenuBarIcon.state(of: lamp)
     }
 
     init() {

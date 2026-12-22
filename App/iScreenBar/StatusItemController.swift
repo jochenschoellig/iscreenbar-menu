@@ -47,10 +47,7 @@ final class StatusItemController: NSObject {
         }
     }
 
-    private var iconState: MenuBarIcon.State {
-        guard controller.lamp.isConnected else { return .notConnected }
-        return controller.lamp.status?.isOn == true ? .on : .off
-    }
+    private var iconState: MenuBarIcon.State { MenuBarIcon.state(of: controller.lamp) }
 
     private func menuOpenChanged(_ isOpen: Bool) {
         controller.iconVisibility.menuOpenChanged(isOpen)

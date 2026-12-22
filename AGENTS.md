@@ -33,7 +33,9 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Config/Project.xcconfig` | Version (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`) and signing team; the team ID is only in the ignored `Config/Local.xcconfig` (template `Local.xcconfig.example`) |
 | `Sources/LampMenuUI/LampMenu.swift` | The menu, shared by app and demo: a standard `NSMenu` laid out like Apple's own menu bar menus (Wi-Fi, Battery, Keyboard Brightness); items that do not apply are hidden, following the observed state. `LampMenuHost` is what it needs besides the lamp |
 | `Sources/LampMenuUI/MenuRows.swift` | The menu's rows and `MenuMetrics`, measured on Apple's menus. Compare any change against those menus in light and dark mode |
-| `Sources/LampMenuUI/MenuBarIcon.swift` | The menu bar icon (SF Symbols only) |
+| `Sources/LampMenuUI/MenuBarIcon.swift` | The menu bar icon: our own symbol of the lamp (`Resources/MenuBarIcon-<state>.svg`), bright, dim (below `dimBelow` %), off, and dimmed while not connected |
+| `App/iScreenBar/AppIcon.icon` | The app icon, an Icon Composer document: the same symbol as glass on graphite with a cone of warm light. Check every appearance with `ictool` (light, dark, clear, tinted) |
+| `scripts/icon/` | `make_symbol.py` writes the symbol's SVGs for menu bar and app icon from one geometry; `make_glow.swift` the icon's light layer. Change the symbol there, never in the SVGs |
 | `Sources/LampMenuUI/Localization.swift`, `Resources/` | `localized(_:)` and the string tables, one per language; the keys are the English text |
 | `Sources/iScreenBarDemo` | Demo for working without a lamp: the same menu with `SimulatedLamp`, which answers like the iScreenBar and never talks to a real one, and a window that plugs it in and out |
 | `App/Info.plist` | Bundle metadata (`LSUIElement`); bundle ID `io.github.jochenschoellig.iscreenbar-menu` and version come from the build settings |
@@ -77,6 +79,8 @@ talks to the lamp.
   configuration change, lamp plugged in or out over USB, app opened by the user). A short, bounded series of status requests after an event is fine.
 - Run `./scripts/check.sh` before declaring work done; report failures with their output.
 - BenQ and Apple names only to describe compatibility (see `NOTICE.md`); no BenQ artwork or logos.
+- No SF Symbols in the app icon or other artwork that identifies the app: the SF Symbols licence
+  forbids them there. The menu's own controls may use SF Symbols.
 
 ## Working with the maintainer
 
