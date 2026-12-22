@@ -1,0 +1,16 @@
+// Base configuration of iScreenBar.xcodeproj.
+
+// Signing team. The team ID is not in the repository: copy Local.xcconfig.example to
+// Local.xcconfig (ignored by git) and enter your own team ID from developer.apple.com › Membership.
+// Local builds (scripts/build-app.sh, check.sh) sign ad hoc and need no team.
+DEVELOPMENT_TEAM =
+
+// The version shown in Finder and on GitHub releases, and the build number.
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Apple silicon only: Intel Macs get macOS 26 as their last version, and the app is tested on
+// Apple silicon only.
+ARCHS = arm64
+
+#include? "Local.xcconfig"

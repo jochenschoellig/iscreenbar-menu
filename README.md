@@ -24,7 +24,7 @@ syncing with smart lights, are deliberately out of scope.
 
 ## Requirements
 
-- macOS 26 or later
+- macOS 26 or later on a Mac with Apple silicon
 - BenQ iScreenBar connected over USB (USB VID 0x04A5, PID 0x2501). Other ScreenBar models
   have not been tested.
 
@@ -32,10 +32,15 @@ syncing with smart lights, are deliberately out of scope.
 
 Requires Xcode 26 or later (Swift 6.2).
 
+The libraries and their tests are a Swift package (`Package.swift`); the app is the target
+**iScreenBar** in `iScreenBar.xcodeproj`, which uses the package. To sign with your own team,
+copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and enter your team ID; the
+scripts below sign ad hoc and need no team.
+
 ```bash
 swift build
 swift test
-./scripts/check.sh   # warning-free build, tests, secret and language scan
+./scripts/check.sh   # warning-free build of package and app, tests, secret and language scan
 ./scripts/install-app.sh   # build, install in /Applications and open
 ```
 

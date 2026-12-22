@@ -28,21 +28,24 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Sources/iScreenBarKit/iScreenBarKit.docc` | DocC overview: usage, lamp behaviour, origin of the protocol |
 | `Sources/StudioDisplaySupport` | Studio Display detection (public CoreGraphics/AppKit) and `SleepSync`, event-driven through workspace notifications |
 | `Sources/LampControl` | App logic: `LampModel` (state and actions the menu uses, no polling), `LampSettings` (all `UserDefaults` keys) |
-| `Sources/iScreenBarMenu` | The menu bar app: `AppController` wires lamp, model, Sleep Sync and the login item to events; `StatusItemController` owns the menu bar icon and its menu |
+| `iScreenBar.xcodeproj` | The app target "iScreenBar" (and later its extensions); uses the libraries of `Package.swift` as a local package. Files in `App/iScreenBar` join the target by themselves |
+| `App/iScreenBar` | The menu bar app: `AppController` wires lamp, model, Sleep Sync and the login item to events; `StatusItemController` owns the menu bar icon and its menu |
+| `Config/Project.xcconfig` | Version (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`) and signing team; the team ID is only in the ignored `Config/Local.xcconfig` (template `Local.xcconfig.example`) |
 | `Sources/LampMenuUI/LampMenu.swift` | The menu, shared by app and demo: a standard `NSMenu` laid out like Apple's own menu bar menus (Wi-Fi, Battery, Keyboard Brightness); items that do not apply are hidden, following the observed state. `LampMenuHost` is what it needs besides the lamp |
 | `Sources/LampMenuUI/MenuRows.swift` | The menu's rows and `MenuMetrics`, measured on Apple's menus. Compare any change against those menus in light and dark mode |
 | `Sources/LampMenuUI/MenuBarIcon.swift` | The menu bar icon (SF Symbols only) |
 | `Sources/LampMenuUI/Localization.swift`, `Resources/` | `localized(_:)` and the string tables, one per language; the keys are the English text |
 | `Sources/iScreenBarDemo` | Demo for working without a lamp: the same menu with `SimulatedLamp`, which answers like the iScreenBar and never talks to a real one, and a window that plugs it in and out |
-| `App/Info.plist` | Bundle metadata (`LSUIElement`, bundle ID `io.github.jochenschoellig.iscreenbar-menu`) |
-| `scripts/build-app.sh` | Builds and ad-hoc signs `build/iScreenBar.app` |
+| `App/Info.plist` | Bundle metadata (`LSUIElement`); bundle ID `io.github.jochenschoellig.iscreenbar-menu` and version come from the build settings |
+| `scripts/build-app.sh` | Builds `build/iScreenBar.app` with `xcodebuild` (Release, Apple silicon only), signed ad hoc |
+| `scripts/release.sh` | Archives, signs with Developer ID, notarizes and staples the app and packs `build/release/iScreenBar-<version>.zip` with its SHA-256; needs the team ID, the Developer ID certificate and an App Store Connect API key, all outside the repository (see the script). Publishing stays manual |
 | `scripts/install-app.sh` | Builds the app, installs it in `/Applications` and opens it |
 | `scripts/run-demo.sh` | Builds and runs the demo; its window can open the menu when a full menu bar hides the icon |
 | `Tests/iScreenBarKitTests` | Swift Testing: exact bytes of every command, status decoding, `LampDevice` against a fake connection |
 | `Tests/StudioDisplaySupportTests` | Detection rules and `SleepSync` against a fake lamp and a private notification center |
 | `Tests/LampControlTests` | `LampModel` against a fake device, `LampSettings` against a private defaults suite |
 | `Tests/LampMenuUITests` | Every language has every text, with the same placeholders |
-| `scripts/check.sh` | Build without warnings, tests, secret scan, CJK text scan; run it before every commit. CI runs it only when started by hand, before a release |
+| `scripts/check.sh` | Package and app build without warnings, tests, secret scan, CJK text scan; run it before every commit. CI runs it only when started by hand, before a release |
 
 `iScreenBarKit` stays limited to this one product's interface: no app state, scenes, UI or display
 features. Those belong to the layers that build on it.
@@ -60,8 +63,8 @@ talks to the lamp.
   the bytes of a command that is known to work without a recorded observation.
 - **Keep the attribution.** The third-party notice in `LICENSE` and the acknowledgements in
   `README.md` stay as long as code derived from the earlier projects remains.
-- **No secrets or personal data in the repository**: no tokens, keys, home directory paths, serial
-  numbers or logs from a real machine. Tests use made-up reports.
+- **No secrets or personal data in the repository**: no tokens, keys, team ID, home directory
+  paths, serial numbers or logs from a real machine. Tests use made-up reports.
 - Swift 6 language mode, strict concurrency, no warnings, no third-party dependencies without
   consent.
 - **English** in code, comments, logs and documentation; no Chinese, Japanese or Korean text

@@ -1,24 +1,20 @@
 #!/bin/zsh
-# Builds build/iScreenBar.app from the Swift package and signs it ad hoc for this Mac.
+# Builds build/iScreenBar.app from iScreenBar.xcodeproj (Release, Apple silicon only) and
+# signs it ad hoc for this Mac, so that it needs no signing team. Releases are signed with
+# Developer ID instead.
 set -euo pipefail
 
 project_dir=${0:A:h:h}
 cd "$project_dir"
 
-swift build -c release --product iScreenBarMenu
-bin_path="$(swift build -c release --show-bin-path)"
-binary="$bin_path/iScreenBarMenu"
+xcodebuild -quiet -project iScreenBar.xcodeproj -scheme iScreenBar -configuration Release \
+  -derivedDataPath build/DerivedData \
+  CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+  build
 
 app="build/iScreenBar.app"
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$binary" "$app/Contents/MacOS/iScreenBarMenu"
-cp App/Info.plist "$app/Contents/Info.plist"
-# The menu's translations; the library finds its resource bundle in the app's Resources.
-ditto "$bin_path/iScreenBarMenu_LampMenuUI.bundle" "$app/Contents/Resources/iScreenBarMenu_LampMenuUI.bundle"
-# The MIT licence requires its notice in every copy, including the built app.
-cp LICENSE NOTICE.md "$app/Contents/Resources/"
-plutil -lint "$app/Contents/Info.plist" > /dev/null
-codesign --force --sign - "$app"
+ditto build/DerivedData/Build/Products/Release/iScreenBar.app "$app"
+codesign --verify --strict "$app"
 
 echo "Built: $project_dir/$app"

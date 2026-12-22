@@ -5,3 +5,6 @@ build/
 xcuserdata/
 *.xcuserstate
 DerivedData/
+
+# Own signing team (see Config/Local.xcconfig.example)
+Config/Local.xcconfig
