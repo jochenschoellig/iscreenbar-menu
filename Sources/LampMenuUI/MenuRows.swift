@@ -267,8 +267,8 @@ final class MenuRowView: NSView {
     }
 }
 
-/// An indented item that opens a submenu, drawn like a standard one, with the current value in
-/// secondary text right before the arrow. A standard item cannot place it there: the menu keeps
+/// An indented item that opens a submenu, laid out like a standard one, with the current value
+/// in secondary text right before the arrow. A standard item cannot place it there: the menu keeps
 /// a column for key equivalents (⌘Q) between title and arrow.
 final class SubmenuRowView: NSView {
     var value = "" {
@@ -303,13 +303,14 @@ final class SubmenuRowView: NSView {
     private static var font: NSFont { .menuFont(ofSize: 0) }
 
     override func draw(_ dirtyRect: NSRect) {
-        let isHighlighted = enclosingMenuItem?.isHighlighted == true
-        if isHighlighted {
-            NSColor.controlAccentColor.setFill()
+        // Highlighted grey, like the rows of the Modes section, which are like a network in the
+        // Wi-Fi menu; the text keeps its colours.
+        if enclosingMenuItem?.isHighlighted == true {
+            NSColor.quaternaryLabelColor.setFill()
             NSBezierPath(roundedRect: bounds.insetBy(dx: 5, dy: 0), xRadius: 8, yRadius: 8).fill()
         }
-        let titleColor: NSColor = isHighlighted ? .selectedMenuItemTextColor : .labelColor
-        let valueColor: NSColor = isHighlighted ? .selectedMenuItemTextColor : .secondaryLabelColor
+        let titleColor = NSColor.labelColor
+        let valueColor = NSColor.secondaryLabelColor
         var arrowMinX = Self.arrowMaxX
         if let arrow = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: 11, weight: .semibold).applying(.init(paletteColors: [titleColor]))) {
