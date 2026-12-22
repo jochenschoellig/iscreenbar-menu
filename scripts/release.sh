@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Builds a release: archives iScreenBar.xcodeproj, signs the app with Developer ID, has Apple
-# notarize it, staples the ticket and packs build/release/iScreenBar-<version>.zip with its
+# notarize it, staples the ticket and packs build/release/iScreenBar-Menu-<version>.zip with its
 # SHA-256 checksum. Publishing it (tag, GitHub release) is a separate, manual step.
 #
 # Needs, outside the repository:
@@ -63,7 +63,7 @@ cat > "$out/ExportOptions.plist" <<'PLIST'
 PLIST
 xcodebuild -quiet -exportArchive -archivePath "$out/iScreenBar.xcarchive" -exportPath "$out/export" \
   -exportOptionsPlist "$out/ExportOptions.plist" -allowProvisioningUpdates
-app="$out/export/iScreenBar.app"
+app="$out/export/iScreenBar Menu.app"
 codesign --verify --strict --deep "$app"
 
 echo "Notarizing (this takes a few minutes)..."
@@ -79,7 +79,7 @@ xcrun stapler staple -q "$app"
 spctl --assess --type exec "$app"
 
 version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Contents/Info.plist")
-zip_name="iScreenBar-$version.zip"
+zip_name="iScreenBar-Menu-$version.zip"
 ditto -c -k --keepParent "$app" "$out/$zip_name"
 (cd "$out" && shasum -a 256 "$zip_name" > "$zip_name.sha256")
 rm "$out/notarize.zip"

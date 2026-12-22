@@ -121,12 +121,12 @@ public final class LampMenu: NSObject, NSMenuDelegate {
 
         add(.separator())
         let quitRow = NSMenuItem()
-        quitRow.view = ActionRowView(title: localized("Quit iScreenBar"), keyEquivalent: "⌘Q") {
+        quitRow.view = ActionRowView(title: localized("Quit iScreenBar Menu"), keyEquivalent: "⌘Q") {
             NSApp.terminate(nil)
         }
         add(quitRow)
         // ⌘Q while the menu is open, from a hidden standard item: the row above only shows it.
-        let quitKey = add(NSMenuItem(title: localized("Quit iScreenBar"), action: #selector(NSApplication.terminate(_:)),
+        let quitKey = add(NSMenuItem(title: localized("Quit iScreenBar Menu"), action: #selector(NSApplication.terminate(_:)),
                                      keyEquivalent: "q"))
         quitKey.isHidden = true
         quitKey.allowsKeyEquivalentWhenHidden = true

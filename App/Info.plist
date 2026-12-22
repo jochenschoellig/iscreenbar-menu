@@ -17,9 +17,9 @@
     <key>CFBundleIdentifier</key>
     <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     <key>CFBundleName</key>
-    <string>iScreenBar</string>
+    <string>iScreenBar Menu</string>
     <key>CFBundleDisplayName</key>
-    <string>iScreenBar</string>
+    <string>iScreenBar Menu</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

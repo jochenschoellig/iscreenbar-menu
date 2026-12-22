@@ -6,11 +6,11 @@ set -euo pipefail
 project_dir=${0:A:h:h}
 "$project_dir/scripts/build-app.sh"
 
-target="/Applications/iScreenBar.app"
+target="/Applications/iScreenBar Menu.app"
 osascript -e 'tell application id "io.github.jochenschoellig.iscreenbar-menu" to quit' 2>/dev/null || true
-# Remove the copy installed under the app's earlier name, "iScreenBar Menu".
-rm -rf "/Applications/iScreenBar Menu.app"
+# Remove the copy installed under the app's earlier name, "iScreenBar".
+rm -rf "/Applications/iScreenBar.app"
 rm -rf "$target"
-ditto "$project_dir/build/iScreenBar.app" "$target"
+ditto "$project_dir/build/iScreenBar Menu.app" "$target"
 open "$target"
 echo "Installed: $target"

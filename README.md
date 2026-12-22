@@ -44,7 +44,7 @@ swift test
 ./scripts/install-app.sh   # build, install in /Applications and open
 ```
 
-The installed app is called **iScreenBar**. Its menu bar icon appears while the lamp is
+The installed app is called **iScreenBar Menu**. Its menu bar icon appears while the lamp is
 connected over USB. Without a lamp it is shown dimmed for three seconds after the lamp is
 unplugged or the app is opened from Finder or Spotlight, and stays while its menu is open.
 On its first launch the app adds itself to the login items, so that it starts hidden at login
