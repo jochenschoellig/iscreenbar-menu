@@ -38,9 +38,20 @@ public final class LampMenu: NSObject, NSMenuDelegate {
     private var awayItems: [NSMenuItem] = []
     private var sensitivityItems: [NSMenuItem] = []
     private var loginItemsSettingsItem = NSMenuItem()
+    private let brightnessRow: SliderRowView
+    private let colorTemperatureRow: SliderRowView
 
     public init(host controller: any LampMenuHost) {
         self.controller = controller
+        let lamp = controller.lamp
+        brightnessRow = SliderRowView(
+            label: "Brightness", range: 1...100, lowSymbol: "sun.min.fill", highSymbol: "sun.max.fill",
+            onChange: { lamp.setBrightness(Int($0.rounded()), isFinal: false) },
+            onEnd: { lamp.setBrightness(lamp.brightness, isFinal: true) })
+        colorTemperatureRow = SliderRowView(
+            label: "Colour Temperature", range: 2700...6500, lowSymbol: "thermometer.low", highSymbol: "thermometer.high",
+            onChange: { lamp.setColorTemperature(Int(($0 / 100).rounded()) * 100, isFinal: false) },
+            onEnd: { lamp.setColorTemperature(lamp.colorTemperature, isFinal: true) })
         super.init()
         menu.minimumWidth = MenuMetrics.width
         // Items are enabled by hand: the clickable rows have no action of their own.
@@ -70,19 +81,9 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             }),
             add(.separator()),
             add(label("Brightness", style: .sectionHeader)),
-            add(row {
-                SliderRow(label: "Brightness", value: Double(lamp.brightness), range: 1...100,
-                          lowSymbol: "sun.min.fill", highSymbol: "sun.max.fill",
-                          onChange: { lamp.setBrightness(Int($0.rounded()), isFinal: false) },
-                          onEnd: { lamp.setBrightness(lamp.brightness, isFinal: true) })
-            }),
+            add(item(brightnessRow)),
             add(label("Colour Temperature", style: .sectionHeader)),
-            add(row {
-                SliderRow(label: "Colour Temperature", value: Double(lamp.colorTemperature), range: 2700...6500,
-                          lowSymbol: "thermometer.low", highSymbol: "thermometer.high",
-                          onChange: { lamp.setColorTemperature(Int(($0 / 100).rounded()) * 100, isFinal: false) },
-                          onEnd: { lamp.setColorTemperature(lamp.colorTemperature, isFinal: true) })
-            }),
+            add(item(colorTemperatureRow)),
             add(.separator()),
             add(label("Modes", style: .sectionHeader)),
             add(row(highlights: true) {
@@ -151,6 +152,14 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         return item
     }
 
+    /// A menu item that shows an AppKit view.
+    private func item(_ view: NSView) -> NSMenuItem {
+        let item = NSMenuItem()
+        item.view = view
+        item.isEnabled = false
+        return item
+    }
+
     /// A menu item with a line of secondary text.
     private func label(_ text: String, style: SecondaryLabelView.Style) -> NSMenuItem {
         let item = NSMenuItem()
@@ -192,6 +201,8 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             let isConnected = lamp.isConnected
             notConnectedItems.forEach { setHidden($0, isConnected) }
             connectedItems.forEach { setHidden($0, !isConnected) }
+            brightnessRow.value = Double(lamp.brightness)
+            colorTemperatureRow.value = Double(lamp.colorTemperature)
             setHidden(sleepSyncItem, !(isConnected && controller.isStudioDisplayConnected))
             let showsPresence = isConnected && lamp.status?.isPresenceDetectionOn == true
             presenceItems.forEach { setHidden($0, !showsPresence) }

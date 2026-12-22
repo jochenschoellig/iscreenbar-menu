@@ -101,29 +101,120 @@ final class TitleStatusView: NSView {
 
 /// A slider with a symbol at each end, like the one in the Keyboard Brightness menu. Reports
 /// changes while dragging and once more when the drag ends.
-struct SliderRow: View {
-    var label: String
-    var value: Double
-    var range: ClosedRange<Double>
-    var lowSymbol: String
-    var highSymbol: String
-    var onChange: @MainActor @Sendable (Double) -> Void
-    var onEnd: () -> Void
+final class SliderRowView: NSView {
+    let slider: MenuSlider
 
-    var body: some View {
-        HStack(spacing: 5) {
-            Image(systemName: lowSymbol).frame(width: MenuMetrics.sliderSymbolWidth)
-            Slider(value: Binding(get: { value }, set: onChange), in: range) {
-                Text(label)
-            } onEditingChanged: { isEditing in
-                if !isEditing { onEnd() }
+    init(label: String, range: ClosedRange<Double>, lowSymbol: String, highSymbol: String,
+         onChange: @escaping (Double) -> Void, onEnd: @escaping () -> Void) {
+        slider = MenuSlider(range: range, onChange: onChange, onEnd: onEnd)
+        super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: MenuMetrics.sliderHeight))
+        slider.setAccessibilityLabel(label)
+        let symbolWidth = MenuMetrics.sliderSymbolWidth
+        let spacing: CGFloat = 5
+        let low = Self.symbolView(lowSymbol)
+        let high = Self.symbolView(highSymbol)
+        low.frame = NSRect(x: MenuMetrics.inset, y: 0, width: symbolWidth, height: bounds.height)
+        high.frame = NSRect(x: bounds.width - MenuMetrics.inset - symbolWidth, y: 0, width: symbolWidth,
+                            height: bounds.height)
+        let sliderX = low.frame.maxX + spacing
+        let sliderHeight = slider.fittingSize.height
+        slider.frame = NSRect(x: sliderX, y: ((bounds.height - sliderHeight) / 2).rounded(),
+                              width: high.frame.minX - spacing - sliderX, height: sliderHeight)
+        for view in [low, slider, high] { addSubview(view) }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    /// The value shown. Ignored while the slider is being dragged, so that the knob follows the
+    /// pointer and not the rounded value it reports.
+    var value: Double {
+        get { slider.doubleValue }
+        set { if !slider.isTracking, slider.doubleValue != newValue { slider.doubleValue = newValue } }
+    }
+
+    private static func symbolView(_ name: String) -> NSImageView {
+        let view = NSImageView()
+        view.image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: MenuMetrics.fontSize, weight: .regular))
+        view.contentTintColor = .labelColor
+        view.imageAlignment = .alignCenter
+        return view
+    }
+}
+
+/// The slider of ``SliderRowView``. It follows the pointer itself until the mouse button goes up:
+/// a menu closes when the button goes up outside it, also at the end of a drag that started on a
+/// slider, and this way the menu never sees that event.
+final class MenuSlider: NSSlider {
+    private let onChange: (Double) -> Void
+    private let onEnd: () -> Void
+    private(set) var isTracking = false
+
+    init(range: ClosedRange<Double>, onChange: @escaping (Double) -> Void, onEnd: @escaping () -> Void) {
+        self.onChange = onChange
+        self.onEnd = onEnd
+        super.init(frame: .zero)
+        cell = MenuSliderCell()
+        minValue = range.lowerBound
+        maxValue = range.upperBound
+        controlSize = .regular
+        // Changes by assistive technologies arrive as actions.
+        target = self
+        action = #selector(valueChangedByAction)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func mouseDown(with event: NSEvent) {
+        isTracking = true
+        follow(event)
+        window?.trackEvents(matching: [.leftMouseDragged, .leftMouseUp], timeout: NSEvent.foreverDuration,
+                            mode: .eventTracking) { [weak self] event, stop in
+            MainActor.assumeIsolated {
+                guard let self, let event else {
+                    stop.pointee = true
+                    return
+                }
+                self.follow(event)
+                if event.type == .leftMouseUp {
+                    stop.pointee = true
+                    self.isTracking = false
+                    self.onEnd()
+                }
             }
-            .labelsHidden()
-            Image(systemName: highSymbol).frame(width: MenuMetrics.sliderSymbolWidth)
         }
-        .accessibilityElement(children: .contain)
-        .padding(.horizontal, MenuMetrics.inset)
-        .frame(width: MenuMetrics.width, height: MenuMetrics.sliderHeight)
+    }
+
+    /// Moves the knob under the pointer and reports the new value.
+    private func follow(_ event: NSEvent) {
+        let x = convert(event.locationInWindow, from: nil).x
+        let knobWidth = (cell as? NSSliderCell)?.knobRect(flipped: isFlipped).width ?? 0
+        let fraction = min(max((x - knobWidth / 2) / max(bounds.width - knobWidth, 1), 0), 1)
+        doubleValue = minValue + (maxValue - minValue) * fraction
+        onChange(doubleValue)
+    }
+
+    @objc private func valueChangedByAction() {
+        guard !isTracking else { return }
+        onChange(doubleValue)
+        onEnd()
+    }
+}
+
+/// Draws the slider's track: filled in the accent colour up to the knob. The standard track
+/// draws grey in a menu of an app that is not frontmost.
+final class MenuSliderCell: NSSliderCell {
+    override func drawBar(inside rect: NSRect, flipped: Bool) {
+        let radius = rect.height / 2
+        NSColor.secondarySystemFill.setFill()
+        NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+        let knob = knobRect(flipped: flipped)
+        var filled = rect
+        filled.size.width = max(knob.midX - rect.minX, rect.height)
+        NSColor.controlAccentColor.setFill()
+        NSBezierPath(roundedRect: filled, xRadius: radius, yRadius: radius).fill()
     }
 }
 
