@@ -42,7 +42,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Tests/StudioDisplaySupportTests` | Detection rules and `SleepSync` against a fake lamp and a private notification center |
 | `Tests/LampControlTests` | `LampModel` against a fake device, `LampSettings` against a private defaults suite |
 | `Tests/LampMenuUITests` | Every language has every text, with the same placeholders |
-| `scripts/check.sh` | Build without warnings, tests, secret scan, CJK text scan; CI runs it |
+| `scripts/check.sh` | Build without warnings, tests, secret scan, CJK text scan; run it before every commit. CI runs it only when started by hand, before a release |
 
 `iScreenBarKit` stays limited to this one product's interface: no app state, scenes, UI or display
 features. Those belong to the layers that build on it.

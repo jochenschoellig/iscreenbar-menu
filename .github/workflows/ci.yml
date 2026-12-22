@@ -1,8 +1,9 @@
 name: CI
 
+# Started by hand before a release (Actions › CI › Run workflow, or `gh workflow run CI`):
+# macOS runners can wait in a queue for a long time, and scripts/check.sh runs locally anyway.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
