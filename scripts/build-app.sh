@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds build/iScreenBar.app from iScreenBar.xcodeproj (Release, Apple silicon and Intel) and
+# Builds build/iScreenBar.app from iScreenBar.xcodeproj (Release, Apple silicon only) and
 # signs it ad hoc for this Mac, so that it needs no signing team. Releases are signed with
 # Developer ID instead.
 set -euo pipefail

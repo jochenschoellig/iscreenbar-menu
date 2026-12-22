@@ -24,7 +24,7 @@ syncing with smart lights, are deliberately out of scope.
 
 ## Requirements
 
-- macOS 26 or later
+- macOS 26 or later on a Mac with Apple silicon
 - BenQ iScreenBar connected over USB (USB VID 0x04A5, PID 0x2501). Other ScreenBar models
   have not been tested.
 

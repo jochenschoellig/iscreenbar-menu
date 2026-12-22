@@ -9,4 +9,8 @@ DEVELOPMENT_TEAM =
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1
 
+// Apple silicon only: Intel Macs get macOS 26 as their last version, and the app is tested on
+// Apple silicon only.
+ARCHS = arm64
+
 #include? "Local.xcconfig"

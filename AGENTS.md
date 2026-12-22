@@ -37,7 +37,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Sources/LampMenuUI/Localization.swift`, `Resources/` | `localized(_:)` and the string tables, one per language; the keys are the English text |
 | `Sources/iScreenBarDemo` | Demo for working without a lamp: the same menu with `SimulatedLamp`, which answers like the iScreenBar and never talks to a real one, and a window that plugs it in and out |
 | `App/Info.plist` | Bundle metadata (`LSUIElement`); bundle ID `io.github.jochenschoellig.iscreenbar-menu` and version come from the build settings |
-| `scripts/build-app.sh` | Builds `build/iScreenBar.app` with `xcodebuild` (Release, Apple silicon and Intel), signed ad hoc |
+| `scripts/build-app.sh` | Builds `build/iScreenBar.app` with `xcodebuild` (Release, Apple silicon only), signed ad hoc |
 | `scripts/release.sh` | Archives, signs with Developer ID, notarizes and staples the app and packs `build/release/iScreenBar-<version>.zip` with its SHA-256; needs the team ID, the Developer ID certificate and an App Store Connect API key, all outside the repository (see the script). Publishing stays manual |
 | `scripts/install-app.sh` | Builds the app, installs it in `/Applications` and opens it |
 | `scripts/run-demo.sh` | Builds and runs the demo; its window can open the menu when a full menu bar hides the icon |
