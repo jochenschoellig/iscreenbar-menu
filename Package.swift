@@ -3,7 +3,8 @@ import PackageDescription
 
 let package = Package(
     name: "iScreenBarMenu",
-    platforms: [.macOS(.v14)],
+    defaultLocalization: "en",
+    platforms: [.macOS(.v26)],
     products: [
         .library(name: "iScreenBarKit", targets: ["iScreenBarKit"]),
         .library(name: "StudioDisplaySupport", targets: ["StudioDisplaySupport"]),
@@ -13,9 +14,13 @@ let package = Package(
         .target(name: "iScreenBarKit"),
         .target(name: "StudioDisplaySupport", dependencies: ["iScreenBarKit"]),
         .target(name: "LampControl", dependencies: ["iScreenBarKit"]),
-        .executableTarget(name: "iScreenBarMenu", dependencies: ["iScreenBarKit", "StudioDisplaySupport", "LampControl"]),
+        .target(name: "LampMenuUI", dependencies: ["iScreenBarKit", "LampControl"], resources: [.process("Resources")]),
+        .executableTarget(name: "iScreenBarMenu",
+                          dependencies: ["iScreenBarKit", "StudioDisplaySupport", "LampControl", "LampMenuUI"]),
+        .executableTarget(name: "iScreenBarDemo", dependencies: ["iScreenBarKit", "LampControl", "LampMenuUI"]),
         .testTarget(name: "iScreenBarKitTests", dependencies: ["iScreenBarKit"]),
         .testTarget(name: "StudioDisplaySupportTests", dependencies: ["StudioDisplaySupport"]),
-        .testTarget(name: "LampControlTests", dependencies: ["LampControl"])
+        .testTarget(name: "LampControlTests", dependencies: ["LampControl"]),
+        .testTarget(name: "LampMenuUITests", dependencies: ["LampMenuUI"])
     ]
 )

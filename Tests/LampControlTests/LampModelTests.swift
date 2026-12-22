@@ -226,6 +226,7 @@ struct LampSettingsTests {
         #expect(settings.isSleepSyncEnabled)
         #expect(settings.presenceAwayMinutes == 3)
         #expect(settings.presenceSensitivity == .high)
+        #expect(!settings.hasAddedLoginItem)
     }
 
     @Test func storesValues() {
@@ -233,10 +234,12 @@ struct LampSettingsTests {
         settings.isSleepSyncEnabled = false
         settings.presenceAwayMinutes = 10
         settings.presenceSensitivity = .medium
+        settings.hasAddedLoginItem = true
         let reloaded = LampSettings(defaults: defaults)
         #expect(!reloaded.isSleepSyncEnabled)
         #expect(reloaded.presenceAwayMinutes == 10)
         #expect(reloaded.presenceSensitivity == .medium)
+        #expect(reloaded.hasAddedLoginItem)
     }
 
     @Test func ignoresAnUnknownAwayTime() {

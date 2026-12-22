@@ -11,6 +11,7 @@ public final class LampSettings {
         static let sleepSyncEnabled = "sleepSyncEnabled"
         static let presenceAwayMinutes = "presenceAwayMinutes"
         static let presenceSensitivity = "presenceSensitivity"
+        static let hasAddedLoginItem = "hasAddedLoginItem"
     }
 
     private let defaults: UserDefaults
@@ -24,6 +25,13 @@ public final class LampSettings {
     public var isSleepSyncEnabled: Bool {
         get { defaults.object(forKey: Key.sleepSyncEnabled) as? Bool ?? true }
         set { defaults.set(newValue, forKey: Key.sleepSyncEnabled) }
+    }
+
+    /// Whether the app has added itself to the login items. It does so once only, so that
+    /// removing it in System Settings stays the user's choice.
+    public var hasAddedLoginItem: Bool {
+        get { defaults.bool(forKey: Key.hasAddedLoginItem) }
+        set { defaults.set(newValue, forKey: Key.hasAddedLoginItem) }
     }
 
     /// The away time sent with presence detection. The lamp does not report it, so it is kept here.

@@ -1,0 +1,26 @@
+/* The menu's text in Portuguese (Brazil; also shown for Portugal). Keys are the American English text. */
+
+"Not Connected" = "Não Conectado";
+"Connect the lamp over USB." = "Conecte a luminária via USB.";
+"Brightness" = "Brilho";
+"Color Temperature" = "Temperatura de Cor";
+"Modes" = "Modos";
+"Auto Light" = "Luz Automática";
+"The lamp sets its brightness from its own light sensor." = "A luminária ajusta o brilho com o próprio sensor de luz.";
+"Video Mode" = "Modo de Vídeo";
+"Sleep Sync" = "Sincronizar Repouso";
+"Turns the lamp off when the displays sleep. The Studio Display keeps it powered otherwise." = "Desliga a luminária quando as telas entram em repouso. Caso contrário, o Studio Display continua a alimentá-la.";
+"Presence Detection" = "Detecção de Presença";
+"Turns the light off when nobody is at the desk and back on when someone is." = "Apaga a luz quando não há ninguém na mesa e volta a acendê-la quando alguém chega.";
+"Turn Off After" = "Desligar Após";
+"%lld min" = "%lld min";
+"Sensitivity" = "Sensibilidade";
+"Low" = "Baixa";
+"Medium" = "Média";
+"High" = "Alta";
+"Quit iScreenBar" = "Encerrar iScreenBar";
+"On" = "Ativado";
+"Off" = "Desativado";
+"iScreenBar, lamp not connected" = "iScreenBar, luminária não conectada";
+"iScreenBar, light off" = "iScreenBar, luz apagada";
+"iScreenBar, light on" = "iScreenBar, luz acesa";
