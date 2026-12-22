@@ -5,7 +5,7 @@ forbids them in app icons, and the menu bar icon uses the same drawing):
 - App/iScreenBar/AppIcon.icon/Assets/bar.svg and rays.svg, the app icon's symbol layers
 
 The symbol is the lamp seen from the front: the bar with the mount rising at its centre, and the
-light falling below it like Apple's light.max turned over (three rays when bright, three dots when
+light spreading out below it like Apple's light.max turned over (three rays when bright, three dots when
 dim, none when off). Units: 100 = the point size, strokes 8.5 like SF Symbols in Regular weight.
 
 Usage, from the repository root: python3 -I scripts/icon/make_symbol.py
@@ -16,7 +16,12 @@ STROKE = 8.5
 WIDTH, HEIGHT = 128, 66
 BAR = (4, 11, 124, 22)                     # x0, y0, x1, y1 of the bar, a capsule
 MOUNT = (51, 4, 77, 13, 5)                 # x0, top, x1, bottom (inside the bar), corner radius
-RAYS = [(64, 36, 0, 22), (34, 34, 45, 20), (94, 34, -45, 20)]   # start x, start y, angle, length
+# The light spreads out from the middle of the bar like the rays of light.max turned over: each
+# ray points away from CENTRE, starting at its distance (start radius) and running for its length.
+CENTRE = (64, 16)
+RAYS = [(angle, start, length) for angle, start, length in ((0, 20, 22), (-45, 28, 20), (45, 28, 20))]
+RAYS = [(CENTRE[0] + math.sin(math.radians(a)) * r, CENTRE[1] + math.cos(math.radians(a)) * r, a, length)
+        for a, r, length in RAYS]   # start x, start y, angle (0 = straight down), length
 
 
 def shapes(scale=1.0, dx=0.0, dy=0.0):
