@@ -19,8 +19,8 @@ USB, needs no BenQ software, makes no network connections and collects no data.
 - Video mode
 - **Sleep Sync on a Studio Display:** the lamp turns off when the displays sleep and back on when
   they wake. Offered only when a Studio Display is connected; on an iMac it is not needed.
-- A menu bar symbol of the lamp that shows whether the light is bright, dim or off. The icon
-  appears while the lamp is plugged in and hides a few seconds after it is unplugged.
+- A menu bar symbol of the lamp whose light follows the brightness in five levels, or shows it off.
+  The icon appears while the lamp is plugged in and hides a few seconds after it is unplugged.
 - In English, German, French, Spanish and Portuguese, following the language set in macOS
 
 Planned: saved scenes, Shortcuts actions, desktop widgets and Control Center controls.

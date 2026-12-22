@@ -17,9 +17,9 @@ The first release.
   detection with its away time and sensitivity.
 - Sleep Sync on a Studio Display: the lamp turns off when the displays sleep and back on when
   they wake. Offered only while a Studio Display is connected.
-- A menu bar symbol of the lamp that shows whether the light is bright, dim or off, and whether
-  the lamp is connected. The icon appears while the lamp is plugged in and hides a few seconds
-  after it is unplugged.
+- A menu bar symbol of the lamp whose light follows the brightness in five levels, or shows it off,
+  and whether the lamp is connected. The icon appears while the lamp is plugged in and hides a few
+  seconds after it is unplugged.
 - The app adds itself to the login items on its first launch; removing it in System Settings
   stays removed.
 - English, German, French, Spanish and Portuguese.
