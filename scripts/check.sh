@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds without warnings, runs the tests and scans the tracked files for secrets, personal
+# Builds the package and the app without warnings, runs the tests and scans the tracked files for secrets, personal
 # paths and Chinese, Japanese or Korean text (the project is English only).
 set -euo pipefail
 
@@ -8,6 +8,11 @@ cd "$project_dir"
 
 swift build -Xswiftc -warnings-as-errors
 swift test
+# The app target of iScreenBar.xcodeproj (warnings are errors there), signed ad hoc.
+xcodebuild -quiet -project iScreenBar.xcodeproj -scheme iScreenBar -configuration Debug \
+  -derivedDataPath build/DerivedData \
+  CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+  build
 
 # grep exits 1 when nothing matches and 2 on errors; only a match (0) fails the check.
 # Files are listed by git so that ignored build output is not scanned.
