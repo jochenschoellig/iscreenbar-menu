@@ -104,9 +104,12 @@ final class TitleStatusView: NSView {
 final class SliderRowView: NSView {
     let slider: MenuSlider
 
+    /// `trackGradient`: colours for the whole track from start to end, in place of the accent
+    /// colour up to the knob.
     init(label: String, range: ClosedRange<Double>, lowSymbol: String, highSymbol: String,
-         onChange: @escaping (Double) -> Void, onEnd: @escaping () -> Void) {
+         trackGradient: NSGradient? = nil, onChange: @escaping (Double) -> Void, onEnd: @escaping () -> Void) {
         slider = MenuSlider(range: range, onChange: onChange, onEnd: onEnd)
+        (slider.cell as? MenuSliderCell)?.trackGradient = trackGradient
         super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: MenuMetrics.sliderHeight))
         slider.setAccessibilityLabel(label)
         let symbolWidth = MenuMetrics.sliderSymbolWidth
@@ -203,11 +206,17 @@ final class MenuSlider: NSSlider {
     }
 }
 
-/// Draws the slider's track: filled in the accent colour up to the knob. The standard track
-/// draws grey in a menu of an app that is not frontmost.
+/// Draws the slider's track: filled in the accent colour up to the knob, or in a gradient along
+/// its whole length. The standard track draws grey in a menu of an app that is not frontmost.
 final class MenuSliderCell: NSSliderCell {
+    var trackGradient: NSGradient?
+
     override func drawBar(inside rect: NSRect, flipped: Bool) {
         let radius = rect.height / 2
+        if let trackGradient {
+            trackGradient.draw(in: NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius), angle: 0)
+            return
+        }
         NSColor.secondarySystemFill.setFill()
         NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
         let knob = knobRect(flipped: flipped)

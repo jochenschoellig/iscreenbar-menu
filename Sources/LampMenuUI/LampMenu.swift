@@ -52,6 +52,7 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             onEnd: { lamp.setBrightness(lamp.brightness, isFinal: true) })
         colorTemperatureRow = SliderRowView(
             label: "Colour Temperature", range: 2700...6500, lowSymbol: "thermometer.sun", highSymbol: "thermometer.snowflake",
+            trackGradient: Self.colorTemperatureGradient,
             onChange: { lamp.setColorTemperature(Int(($0 / 100).rounded()) * 100, isFinal: false) },
             onEnd: { lamp.setColorTemperature(lamp.colorTemperature, isFinal: true) })
         super.init()
@@ -185,6 +186,14 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         item.submenu = submenu
         return item
     }
+
+    /// The light's colour from 2700 K to 6500 K: warm amber through warm white to cool blue,
+    /// stronger than the light itself so that the track reads as a colour scale.
+    private static let colorTemperatureGradient = NSGradient(colorsAndLocations:
+        (NSColor(srgbRed: 1.0, green: 0.64, blue: 0.29, alpha: 1), 0),
+        (NSColor(srgbRed: 1.0, green: 0.86, blue: 0.68, alpha: 1), 0.4),
+        (NSColor(srgbRed: 0.93, green: 0.95, blue: 0.98, alpha: 1), 0.7),
+        (NSColor(srgbRed: 0.62, green: 0.78, blue: 1.0, alpha: 1), 1))
 
     private static func title(ofMinutes minutes: Int) -> String {
         "\(minutes) min"
