@@ -12,6 +12,13 @@ enum iScreenBarDemoMain {
         MainActor.assumeIsolated {
             let app = NSApplication.shared
             app.setActivationPolicy(.accessory)
+            // "-DemoAppearance light" or "dark" shows the demo and its menu in that appearance,
+            // without changing the system's, to check both.
+            switch UserDefaults.standard.string(forKey: "DemoAppearance") {
+            case "light": app.appearance = NSAppearance(named: .aqua)
+            case "dark": app.appearance = NSAppearance(named: .darkAqua)
+            default: break
+            }
             let demo = Demo()
             withExtendedLifetime(demo) { app.run() }
         }
