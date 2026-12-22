@@ -152,6 +152,42 @@ struct LampModelTests {
         #expect(model.status?.isAutoLightOn == false)
     }
 
+    @Test func afterAutoLightTheSliderFollowsTheBrightnessTheLampChooses() async {
+        let device = FakeDevice(status: lampStatus(brightness: 40))
+        let waits = Recorder()
+        let model = makeModel(device, waits: waits)
+        // The lamp still reports the old brightness at first, then moves to its own.
+        device.replies = [lampStatus(auto: true, brightness: 40), lampStatus(auto: true, brightness: 63),
+                          lampStatus(auto: true, brightness: 71), lampStatus(auto: true, brightness: 71)]
+        model.setAutoLight(on: true)
+        await model.waitForAutoLightRefresh()
+        #expect(device.fetchCount == LampModel.autoLightRefreshTimes.count)
+        #expect(waits.durations == [.milliseconds(500), .milliseconds(500), .seconds(1), .seconds(2)])
+        #expect(model.brightness == 71)
+        #expect(model.status?.isAutoLightOn == true)
+    }
+
+    @Test func readingAfterAutoLightStopsWhenTheLampEndsIt() async {
+        let device = FakeDevice(status: lampStatus())
+        let model = makeModel(device)
+        device.replies = [lampStatus(auto: true, brightness: 55), lampStatus(auto: false, brightness: 30)]
+        model.setAutoLight(on: true)
+        await model.waitForAutoLightRefresh()
+        #expect(device.fetchCount == 2)
+        #expect(model.brightness == 30)
+    }
+
+    @Test func movingTheSliderStopsTheReadingAfterAutoLight() async {
+        let device = FakeDevice(status: lampStatus())
+        let model = LampModel(device: device, settings: settings, wait: { _ in await Task.yield() },
+                              dragSendInterval: .zero)
+        model.setAutoLight(on: true)
+        model.setBrightness(20, isFinal: true)
+        await model.waitForAutoLightRefresh()
+        #expect(device.fetchCount == 0)
+        #expect(model.brightness == 20)
+    }
+
     @Test func everyCommandIsFollowedByAStatusRequest() {
         let device = FakeDevice(status: lampStatus())
         let model = makeModel(device)
