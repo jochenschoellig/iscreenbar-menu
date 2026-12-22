@@ -39,14 +39,18 @@ final class Demo: NSObject, NSWindowDelegate {
         // A full menu bar hides new icons behind its overflow, so the window can open the menu too.
         // The menu opens after the button's click is handled: while a menu is open, SwiftUI updates
         // nothing else, so opening it from inside the button's action would freeze its rows.
+        // The menu opens left of the window, so that it covers none of the window's controls.
         let controls = DemoControls(host: host) {
-            let location = NSEvent.mouseLocation
+            let location = menu.window.map {
+                NSPoint(x: $0.frame.minX - 48 - menu.menu.size.width, y: $0.frame.maxY)
+            } ?? NSEvent.mouseLocation
             Task { @MainActor in menu.menu.popUp(positioning: nil, at: location, in: nil) }
         }
         window = NSWindow(contentViewController: NSHostingController(rootView: controls))
         window.title = "iScreenBar Demo"
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.isReleasedWhenClosed = false
+        menu.window = window
         super.init()
         window.delegate = self
         window.center()
@@ -93,6 +97,7 @@ struct MenuBarIconPreview: View {
 @MainActor
 final class MenuBox {
     let menu: NSMenu
+    weak var window: NSWindow?
     init(menu: NSMenu) { self.menu = menu }
 }
 
