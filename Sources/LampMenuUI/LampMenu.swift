@@ -47,11 +47,11 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         self.controller = controller
         let lamp = controller.lamp
         brightnessRow = SliderRowView(
-            label: "Brightness", range: 1...100, lowSymbol: "sun.min.fill", highSymbol: "sun.max.fill",
+            label: localized("Brightness"), range: 1...100, lowSymbol: "sun.min.fill", highSymbol: "sun.max.fill",
             onChange: { lamp.setBrightness(Int($0.rounded()), isFinal: false) },
             onEnd: { lamp.setBrightness(lamp.brightness, isFinal: true) })
         colorTemperatureRow = SliderRowView(
-            label: "Colour Temperature", range: 2700...6500, lowSymbol: "thermometer.sun", highSymbol: "thermometer.snowflake",
+            label: localized("Color Temperature"), range: 2700...6500, lowSymbol: "thermometer.sun", highSymbol: "thermometer.snowflake",
             trackGradient: Self.colorTemperatureGradient,
             onChange: { lamp.setColorTemperature(Int(($0 / 100).rounded()) * 100, isFinal: false) },
             onEnd: { lamp.setColorTemperature(lamp.colorTemperature, isFinal: true) })
@@ -73,9 +73,9 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         let controller = controller
         let lamp = lamp
         let notConnectedTitle = NSMenuItem()
-        notConnectedTitle.view = TitleStatusView(title: "iScreenBar", status: "Not Connected")
+        notConnectedTitle.view = TitleStatusView(title: "iScreenBar", status: localized("Not Connected"))
         notConnectedTitle.isEnabled = false
-        notConnectedItems = [add(notConnectedTitle), add(label("Connect the lamp over USB.", style: .note))]
+        notConnectedItems = [add(notConnectedTitle), add(label(localized("Connect the lamp over USB."), style: .note))]
 
         connectedItems = [
             add(row {
@@ -83,34 +83,34 @@ public final class LampMenu: NSObject, NSMenuDelegate {
                                                            set: { lamp.setPower(on: $0) }))
             }),
             add(.separator()),
-            add(label("Brightness", style: .sectionHeader)),
+            add(label(localized("Brightness"), style: .sectionHeader)),
             add(item(brightnessRow)),
-            add(label("Colour Temperature", style: .sectionHeader)),
+            add(label(localized("Color Temperature"), style: .sectionHeader)),
             add(item(colorTemperatureRow)),
             add(.separator()),
-            add(label("Modes", style: .sectionHeader)),
+            add(label(localized("Modes"), style: .sectionHeader)),
             add(row(highlights: true) {
                 let isOn = lamp.status?.isAutoLightOn ?? false
-                ToggleDiscRow(symbol: "a.circle", title: "Auto Light", isOn: isOn,
-                              help: "The lamp sets its brightness from its own light sensor.") {
+                ToggleDiscRow(symbol: "a.circle", title: localized("Auto Light"), isOn: isOn,
+                              help: localized("The lamp sets its brightness from its own light sensor.")) {
                     lamp.setAutoLight(on: !isOn)
                 }
             }),
             add(row(highlights: true) {
                 let isOn = lamp.status?.isVideoModeOn ?? false
-                ToggleDiscRow(symbol: "video.fill", title: "Video Mode", isOn: isOn) { lamp.setVideoMode(on: !isOn) }
+                ToggleDiscRow(symbol: "video.fill", title: localized("Video Mode"), isOn: isOn) { lamp.setVideoMode(on: !isOn) }
             })
         ]
         sleepSyncItem = add(row(highlights: true) {
-            ToggleDiscRow(symbol: "moon.zzz.fill", title: "Sleep Sync", isOn: controller.isSleepSyncEnabled,
-                          help: "Turns the lamp off when the displays sleep. The Studio Display keeps it powered otherwise.") {
+            ToggleDiscRow(symbol: "moon.zzz.fill", title: localized("Sleep Sync"), isOn: controller.isSleepSyncEnabled,
+                          help: localized("Turns the lamp off when the displays sleep. The Studio Display keeps it powered otherwise.")) {
                 controller.isSleepSyncEnabled.toggle()
             }
         })
         connectedItems.append(add(row(highlights: true) {
             let isOn = lamp.status?.isPresenceDetectionOn ?? false
-            ToggleDiscRow(symbol: "person.wave.2.fill", title: "Presence Detection", isOn: isOn,
-                          help: "Turns the light off when nobody is at the desk and back on when someone is.") {
+            ToggleDiscRow(symbol: "person.wave.2.fill", title: localized("Presence Detection"), isOn: isOn,
+                          help: localized("Turns the light off when nobody is at the desk and back on when someone is.")) {
                 lamp.setPresenceDetection(on: !isOn)
             }
         }))
@@ -120,21 +120,21 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         sensitivityChoices = PresenceSensitivity.allCases.map { sensitivity in
             (MenuChoiceView(title: Self.title(of: sensitivity)) { lamp.presenceSensitivity = sensitivity }, sensitivity)
         }
-        awayItem = add(submenu("Turn Off After", choices: awayChoices.map(\.view)))
-        sensitivityItem = add(submenu("Sensitivity", choices: sensitivityChoices.map(\.view)))
+        awayItem = add(submenu(localized("Turn Off After"), choices: awayChoices.map(\.view)))
+        sensitivityItem = add(submenu(localized("Sensitivity"), choices: sensitivityChoices.map(\.view)))
         presenceItems = [awayItem, sensitivityItem]
 
         add(.separator())
         add(row {
-            SwitchRow(title: "Open at Login",
+            SwitchRow(title: localized("Open at Login"),
                       isOn: Binding(get: { controller.opensAtLogin }, set: { controller.setOpensAtLogin($0) }),
-                      help: "Starts hidden at login and shows the icon while the lamp is connected.")
+                      help: localized("Starts hidden at login and shows the icon while the lamp is connected."))
         })
-        loginItemsSettingsItem = add(NSMenuItem(title: "Login Items Settings …", action: #selector(openLoginItemsSettings),
+        loginItemsSettingsItem = add(NSMenuItem(title: localized("Login Items & Extensions…"), action: #selector(openLoginItemsSettings),
                                                 keyEquivalent: ""))
         loginItemsSettingsItem.target = self
         add(.separator())
-        add(NSMenuItem(title: "Quit iScreenBar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        add(NSMenuItem(title: localized("Quit iScreenBar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     @discardableResult
@@ -196,14 +196,14 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         (NSColor(srgbRed: 0.62, green: 0.78, blue: 1.0, alpha: 1), 1))
 
     private static func title(ofMinutes minutes: Int) -> String {
-        "\(minutes) min"
+        localized("\(minutes) min")
     }
 
     private static func title(of sensitivity: PresenceSensitivity) -> String {
         switch sensitivity {
-        case .low: "Low"
-        case .medium: "Medium"
-        case .high: "High"
+        case .low: localized("Low")
+        case .medium: localized("Medium")
+        case .high: localized("High")
         }
     }
 
@@ -222,10 +222,10 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             presenceItems.forEach { setHidden($0, !showsPresence) }
             let minutes = lamp.presenceAwayMinutes
             awayChoices.forEach { $0.view.isChecked = $0.minutes == minutes }
-            setTitle(of: awayItem, "Turn Off After", value: Self.title(ofMinutes: minutes))
+            setTitle(of: awayItem, localized("Turn Off After"), value: Self.title(ofMinutes: minutes))
             let sensitivity = lamp.presenceSensitivity
             sensitivityChoices.forEach { $0.view.isChecked = $0.sensitivity == sensitivity }
-            setTitle(of: sensitivityItem, "Sensitivity", value: Self.title(of: sensitivity))
+            setTitle(of: sensitivityItem, localized("Sensitivity"), value: Self.title(of: sensitivity))
             let problem = controller.openAtLoginProblem
             setHidden(loginItemsSettingsItem, problem == nil)
             if loginItemsSettingsItem.toolTip != problem { loginItemsSettingsItem.toolTip = problem }

@@ -1,0 +1,30 @@
+/* The menu's text in English (United States). Keys are the American English text. */
+
+"Not Connected" = "Not Connected";
+"Connect the lamp over USB." = "Connect the lamp over USB.";
+"Brightness" = "Brightness";
+"Color Temperature" = "Color Temperature";
+"Modes" = "Modes";
+"Auto Light" = "Auto Light";
+"The lamp sets its brightness from its own light sensor." = "The lamp sets its brightness from its own light sensor.";
+"Video Mode" = "Video Mode";
+"Sleep Sync" = "Sleep Sync";
+"Turns the lamp off when the displays sleep. The Studio Display keeps it powered otherwise." = "Turns the lamp off when the displays sleep. The Studio Display keeps it powered otherwise.";
+"Presence Detection" = "Presence Detection";
+"Turns the light off when nobody is at the desk and back on when someone is." = "Turns the light off when nobody is at the desk and back on when someone is.";
+"Turn Off After" = "Turn Off After";
+"%lld min" = "%lld min";
+"Sensitivity" = "Sensitivity";
+"Low" = "Low";
+"Medium" = "Medium";
+"High" = "High";
+"Open at Login" = "Open at Login";
+"Starts hidden at login and shows the icon while the lamp is connected." = "Starts hidden at login and shows the icon while the lamp is connected.";
+"Login Items & Extensions…" = "Login Items & Extensions…";
+"Allow iScreenBar in System Settings › General › Login Items & Extensions." = "Allow iScreenBar in System Settings › General › Login Items & Extensions.";
+"Quit iScreenBar" = "Quit iScreenBar";
+"On" = "On";
+"Off" = "Off";
+"iScreenBar, lamp not connected" = "iScreenBar, lamp not connected";
+"iScreenBar, light off" = "iScreenBar, light off";
+"iScreenBar, light on" = "iScreenBar, light on";

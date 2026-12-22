@@ -32,6 +32,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Sources/LampMenuUI/LampMenu.swift` | The menu, shared by app and demo: a standard `NSMenu` laid out like Apple's own menu bar menus (Wi-Fi, Battery, Keyboard Brightness); items that do not apply are hidden, following the observed state. `LampMenuHost` is what it needs besides the lamp |
 | `Sources/LampMenuUI/MenuRows.swift` | The menu's rows and `MenuMetrics`, measured on Apple's menus. Compare any change against those menus in light and dark mode |
 | `Sources/LampMenuUI/MenuBarIcon.swift` | The menu bar icon (SF Symbols only) |
+| `Sources/LampMenuUI/Localization.swift`, `Resources/` | `localized(_:)` and the string tables, one per language; the keys are the English text |
 | `Sources/iScreenBarDemo` | Demo for working without a lamp: the same menu with `SimulatedLamp`, which answers like the iScreenBar and never talks to a real one, and a window that plugs it in and out |
 | `App/Info.plist` | Bundle metadata (`LSUIElement`, bundle ID `io.github.jochenschoellig.iscreenbar-menu`) |
 | `scripts/build-app.sh` | Builds and ad-hoc signs `build/iScreenBar.app` |
@@ -40,6 +41,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Tests/iScreenBarKitTests` | Swift Testing: exact bytes of every command, status decoding, `LampDevice` against a fake connection |
 | `Tests/StudioDisplaySupportTests` | Detection rules and `SleepSync` against a fake lamp and a private notification center |
 | `Tests/LampControlTests` | `LampModel` against a fake device, `LampSettings` against a private defaults suite |
+| `Tests/LampMenuUITests` | Every language has every text, with the same placeholders |
 | `scripts/check.sh` | Build without warnings, tests, secret scan, CJK text scan; CI runs it |
 
 `iScreenBarKit` stays limited to this one product's interface: no app state, scenes, UI or display
@@ -62,9 +64,11 @@ talks to the lamp.
   numbers or logs from a real machine. Tests use made-up reports.
 - Swift 6 language mode, strict concurrency, no warnings, no third-party dependencies without
   consent.
-- **English only** in code, comments, logs, documentation and user-facing text for now; no
-  Chinese, Japanese or Korean text (`check.sh` enforces this). Localizations need the
-  maintainer's consent.
+- **English** in code, comments, logs and documentation; no Chinese, Japanese or Korean text
+  (`check.sh` enforces this). User-facing text is American English and localized in German,
+  French, Spanish and Portuguese (Brazil) in `Sources/LampMenuUI/Resources/<language>.lproj`:
+  add every new text to all five tables (`LocalizationTests` checks them), using Apple's own
+  terms where macOS has them. Further languages need the maintainer's consent.
 - Every public symbol of `iScreenBarKit` has a documentation comment.
 - **No polling.** The app reacts to events (menu opened, command sent, display wake, display
   configuration change, lamp plugged in or out over USB, app opened by the user). A short, bounded series of status requests after an event is fine.

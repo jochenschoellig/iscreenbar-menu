@@ -13,6 +13,7 @@ USB, needs no BenQ software, makes no network connections and collects no data.
 - Power, brightness and colour temperature
 - The lamp's own auto light and presence detection (away time, sensitivity)
 - Video mode
+- In English, German, French, Spanish and Portuguese, following the language set in macOS
 - Saved scenes
 - Shortcuts actions and desktop widgets
 - **Sleep Sync on a Studio Display:** the lamp turns off when the displays sleep and back on when

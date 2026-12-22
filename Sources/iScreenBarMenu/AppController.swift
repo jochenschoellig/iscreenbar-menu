@@ -105,7 +105,7 @@ final class AppController: LampMenuHost {
         let status = SMAppService.mainApp.status
         opensAtLogin = status == .enabled
         if status == .requiresApproval {
-            openAtLoginProblem = "Allow iScreenBar in System Settings › General › Login Items."
+            openAtLoginProblem = LampMenuText.openAtLoginNeedsApproval
         }
     }
 

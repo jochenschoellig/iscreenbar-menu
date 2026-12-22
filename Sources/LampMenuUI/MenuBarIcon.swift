@@ -22,9 +22,9 @@ public enum MenuBarIcon {
 
     public static func description(for state: State) -> String {
         switch state {
-        case .notConnected: "iScreenBar, lamp not connected"
-        case .off: "iScreenBar, light off"
-        case .on: "iScreenBar, light on"
+        case .notConnected: localized("iScreenBar, lamp not connected")
+        case .off: localized("iScreenBar, light off")
+        case .on: localized("iScreenBar, light on")
         }
     }
 }

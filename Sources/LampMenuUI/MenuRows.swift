@@ -256,7 +256,7 @@ struct ToggleDiscRow: View {
         .buttonStyle(.plain)
         .help(help ?? "")
         .accessibilityLabel(title)
-        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityValue(isOn ? localized("On") : localized("Off"))
         .accessibilityAddTraits(.isToggle)
     }
 }

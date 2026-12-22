@@ -96,7 +96,7 @@ struct DemoControls: View {
             Section("Simulated lamp") {
                 LabeledContent("Light", value: host.lamp.status.map { $0.isOn ? "On" : "Off" } ?? "–")
                 LabeledContent("Brightness", value: "\(host.lamp.brightness) %")
-                LabeledContent("Colour temperature", value: "\(host.lamp.colorTemperature) K")
+                LabeledContent("Color temperature", value: "\(host.lamp.colorTemperature) K")
                 LabeledContent("Presence", value: "\(host.lamp.presenceAwayMinutes) min, \(String(describing: host.lamp.presenceSensitivity).capitalized)")
             }
         }
