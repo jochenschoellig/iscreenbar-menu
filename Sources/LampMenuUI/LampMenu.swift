@@ -35,8 +35,8 @@ public final class LampMenu: NSObject, NSMenuDelegate {
     private var connectedItems: [NSMenuItem] = []
     private var sleepSyncItem = NSMenuItem()
     private var presenceItems: [NSMenuItem] = []
-    private var awayItems: [NSMenuItem] = []
-    private var sensitivityItems: [NSMenuItem] = []
+    private var awayChoices: [(view: MenuChoiceView, minutes: Int)] = []
+    private var sensitivityChoices: [(view: MenuChoiceView, sensitivity: PresenceSensitivity)] = []
     private var loginItemsSettingsItem = NSMenuItem()
     private let brightnessRow: SliderRowView
     private let colorTemperatureRow: SliderRowView
@@ -111,13 +111,15 @@ public final class LampMenu: NSObject, NSMenuDelegate {
                 lamp.setPresenceDetection(on: !isOn)
             }
         }))
+        awayChoices = LampSettings.awayMinuteOptions.map { minutes in
+            (MenuChoiceView(title: "\(minutes) min") { lamp.presenceAwayMinutes = minutes }, minutes)
+        }
+        sensitivityChoices = PresenceSensitivity.allCases.map { sensitivity in
+            (MenuChoiceView(title: Self.title(of: sensitivity)) { lamp.presenceSensitivity = sensitivity }, sensitivity)
+        }
         presenceItems = [
-            add(submenu("Turn Off After", items: &awayItems,
-                        options: LampSettings.awayMinuteOptions.map { ("\($0) min", $0) },
-                        action: #selector(chooseAwayMinutes(_:)))),
-            add(submenu("Sensitivity", items: &sensitivityItems,
-                        options: PresenceSensitivity.allCases.map { (Self.title(of: $0), Int($0.rawValue)) },
-                        action: #selector(chooseSensitivity(_:))))
+            add(submenu("Turn Off After", choices: awayChoices.map(\.view))),
+            add(submenu("Sensitivity", choices: sensitivityChoices.map(\.view)))
         ]
 
         add(.separator())
@@ -168,18 +170,16 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         return item
     }
 
-    /// An indented item with a submenu of choices, each with the given tag.
-    private func submenu(_ title: String, items: inout [NSMenuItem], options: [(title: String, tag: Int)],
-                         action: Selector) -> NSMenuItem {
+    /// An indented item with a submenu of choices.
+    private func submenu(_ title: String, choices: [MenuChoiceView]) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         item.indentationLevel = 1
         let submenu = NSMenu()
-        for option in options {
-            let choice = NSMenuItem(title: option.title, action: action, keyEquivalent: "")
-            choice.target = self
-            choice.tag = option.tag
+        submenu.autoenablesItems = false
+        for view in choices {
+            let choice = NSMenuItem()
+            choice.view = view
             submenu.addItem(choice)
-            items.append(choice)
         }
         item.submenu = submenu
         return item
@@ -207,9 +207,9 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             let showsPresence = isConnected && lamp.status?.isPresenceDetectionOn == true
             presenceItems.forEach { setHidden($0, !showsPresence) }
             let minutes = lamp.presenceAwayMinutes
-            awayItems.forEach { setState($0, $0.tag == minutes) }
-            let sensitivity = Int(lamp.presenceSensitivity.rawValue)
-            sensitivityItems.forEach { setState($0, $0.tag == sensitivity) }
+            awayChoices.forEach { $0.view.isChecked = $0.minutes == minutes }
+            let sensitivity = lamp.presenceSensitivity
+            sensitivityChoices.forEach { $0.view.isChecked = $0.sensitivity == sensitivity }
             let problem = controller.openAtLoginProblem
             setHidden(loginItemsSettingsItem, problem == nil)
             if loginItemsSettingsItem.toolTip != problem { loginItemsSettingsItem.toolTip = problem }
@@ -225,22 +225,8 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         if item.isHidden != hidden { item.isHidden = hidden }
     }
 
-    private func setState(_ item: NSMenuItem, _ isOn: Bool) {
-        let state: NSControl.StateValue = isOn ? .on : .off
-        if item.state != state { item.state = state }
-    }
-
 
     // MARK: Actions
-
-    @objc private func chooseAwayMinutes(_ sender: NSMenuItem) {
-        lamp.presenceAwayMinutes = sender.tag
-    }
-
-    @objc private func chooseSensitivity(_ sender: NSMenuItem) {
-        guard let sensitivity = PresenceSensitivity(rawValue: UInt8(clamping: sender.tag)) else { return }
-        lamp.presenceSensitivity = sensitivity
-    }
 
     @objc private func openLoginItemsSettings() {
         controller.openLoginItemsSettings()

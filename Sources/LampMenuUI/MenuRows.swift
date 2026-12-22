@@ -275,6 +275,66 @@ final class MenuRowView: NSView {
     }
 }
 
+/// A choice in a submenu, with a checkmark while chosen, drawn like a standard menu item.
+/// Choosing it keeps the menu open, unlike a standard item, so that a change can be followed
+/// in the menu.
+final class MenuChoiceView: NSView {
+    var isChecked = false {
+        didSet { if isChecked != oldValue { needsDisplay = true } }
+    }
+
+    private let title: String
+    private let onChoose: () -> Void
+    private static let height: CGFloat = 24
+    private static let checkmarkX: CGFloat = 14
+    private static let titleX: CGFloat = 30.5
+
+    init(title: String, onChoose: @escaping () -> Void) {
+        self.title = title
+        self.onChoose = onChoose
+        // The menu adds the space after the title, as for a standard item.
+        let width = Self.titleX + (title as NSString).size(withAttributes: [.font: Self.font]).width.rounded(.up)
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: Self.height))
+        autoresizingMask = [.width]
+        setAccessibilityElement(true)
+        setAccessibilityRole(.menuItem)
+        setAccessibilityLabel(title)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    private static var font: NSFont { .menuFont(ofSize: 0) }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let isHighlighted = enclosingMenuItem?.isHighlighted == true
+        if isHighlighted {
+            NSColor.controlAccentColor.setFill()
+            NSBezierPath(roundedRect: bounds.insetBy(dx: 5, dy: 0), xRadius: 8, yRadius: 8).fill()
+        }
+        let color: NSColor = isHighlighted ? .selectedMenuItemTextColor : .labelColor
+        let attributes: [NSAttributedString.Key: Any] = [.font: Self.font, .foregroundColor: color]
+        let size = (title as NSString).size(withAttributes: attributes)
+        (title as NSString).draw(at: NSPoint(x: Self.titleX, y: ((bounds.height - size.height) / 2).rounded()),
+                                 withAttributes: attributes)
+        if isChecked, let checkmark = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: Self.font.pointSize - 1, weight: .semibold)
+                .applying(.init(paletteColors: [color]))) {
+            let origin = NSPoint(x: Self.checkmarkX, y: ((bounds.height - checkmark.size.height) / 2).rounded())
+            checkmark.draw(in: NSRect(origin: origin, size: checkmark.size))
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) { onChoose() }
+
+    override func accessibilityPerformPress() -> Bool {
+        onChoose()
+        return true
+    }
+
+    override func accessibilityValue() -> Any? { isChecked ? 1 : 0 }
+}
+
 /// A row with text and a switch on the right.
 struct SwitchRow: View {
     var title: String
