@@ -107,8 +107,7 @@ final class SliderRowView: NSView {
     /// colour up to the knob.
     init(label: String, range: ClosedRange<Double>, lowSymbol: String, highSymbol: String,
          trackGradient: NSGradient? = nil, onChange: @escaping (Double) -> Void, onEnd: @escaping () -> Void) {
-        slider = MenuSlider(range: range, onChange: onChange, onEnd: onEnd)
-        (slider.cell as? MenuSliderCell)?.trackGradient = trackGradient
+        slider = MenuSlider(range: range, trackGradient: trackGradient, onChange: onChange, onEnd: onEnd)
         super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: MenuMetrics.sliderHeight))
         slider.setAccessibilityLabel(label)
         let symbolWidth = MenuMetrics.sliderSymbolWidth
@@ -145,25 +144,29 @@ final class SliderRowView: NSView {
     }
 }
 
-/// The slider of ``SliderRowView``. It follows the pointer itself until the mouse button goes up:
-/// a menu closes when the button goes up outside it, also at the end of a drag that started on a
-/// slider, and this way the menu never sees that event.
+/// The slider of ``SliderRowView``. A menu closes when the mouse button goes up outside it, also
+/// at the end of a drag that started on a standard slider. Observed on macOS 26 and 27: once a
+/// subclass overrides `mouseDown(with:)` and calls `super`, the slider follows the pointer in its
+/// own loop until the button goes up, and the menu never sees that event.
 final class MenuSlider: NSSlider {
     private let onChange: (Double) -> Void
     private let onEnd: () -> Void
     private(set) var isTracking = false
 
-    init(range: ClosedRange<Double>, onChange: @escaping (Double) -> Void, onEnd: @escaping () -> Void) {
+    init(range: ClosedRange<Double>, trackGradient: NSGradient?, onChange: @escaping (Double) -> Void,
+         onEnd: @escaping () -> Void) {
         self.onChange = onChange
         self.onEnd = onEnd
         super.init(frame: .zero)
-        cell = MenuSliderCell()
+        let cell = MenuSliderCell()
+        cell.trackGradient = trackGradient
+        self.cell = cell
         minValue = range.lowerBound
         maxValue = range.upperBound
         controlSize = .regular
-        // Changes by assistive technologies arrive as actions.
+        isContinuous = true
         target = self
-        action = #selector(valueChangedByAction)
+        action = #selector(valueChanged)
     }
 
     @available(*, unavailable)
@@ -171,42 +174,23 @@ final class MenuSlider: NSSlider {
 
     override func mouseDown(with event: NSEvent) {
         isTracking = true
-        follow(event)
-        window?.trackEvents(matching: [.leftMouseDragged, .leftMouseUp], timeout: NSEvent.foreverDuration,
-                            mode: .eventTracking) { [weak self] event, stop in
-            MainActor.assumeIsolated {
-                guard let self, let event else {
-                    stop.pointee = true
-                    return
-                }
-                self.follow(event)
-                if event.type == .leftMouseUp {
-                    stop.pointee = true
-                    self.isTracking = false
-                    self.onEnd()
-                }
-            }
-        }
-    }
-
-    /// Moves the knob under the pointer and reports the new value.
-    private func follow(_ event: NSEvent) {
-        let x = convert(event.locationInWindow, from: nil).x
-        let knobWidth = (cell as? NSSliderCell)?.knobRect(flipped: isFlipped).width ?? 0
-        let fraction = min(max((x - knobWidth / 2) / max(bounds.width - knobWidth, 1), 0), 1)
-        doubleValue = minValue + (maxValue - minValue) * fraction
-        onChange(doubleValue)
-    }
-
-    @objc private func valueChangedByAction() {
-        guard !isTracking else { return }
-        onChange(doubleValue)
+        // Returns when the mouse button goes up; reports changes through the action meanwhile.
+        super.mouseDown(with: event)
+        isTracking = false
         onEnd()
+    }
+
+    /// While dragging, and for changes by assistive technologies, which end at once.
+    @objc private func valueChanged() {
+        onChange(doubleValue)
+        if !isTracking { onEnd() }
     }
 }
 
 /// Draws the slider's track: filled in the accent colour up to the knob, or in a gradient along
-/// its whole length. The standard track draws grey in a menu of an app that is not frontmost.
+/// its whole length. The standard track is filled grey in the menu of an app that is not
+/// frontmost, and no API colours it there (`trackFillColor` and `tintProminence` are ignored).
+/// The price: a slider that draws its own track does not get the glass knob while dragging.
 final class MenuSliderCell: NSSliderCell {
     var trackGradient: NSGradient?
 
