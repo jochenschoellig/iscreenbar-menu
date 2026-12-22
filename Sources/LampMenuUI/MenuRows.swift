@@ -105,9 +105,12 @@ final class SliderRowView: NSView {
 
     /// `trackGradient`: colours for the whole track from start to end, in place of the accent
     /// colour up to the knob.
+    /// `valueDescription`: the value as VoiceOver reads it, with its unit.
     init(label: String, range: ClosedRange<Double>, lowSymbol: String, highSymbol: String,
-         trackGradient: NSGradient? = nil, onChange: @escaping (Double) -> Void, onEnd: @escaping () -> Void) {
+         trackGradient: NSGradient? = nil, valueDescription: @escaping (Double) -> String,
+         onChange: @escaping (Double) -> Void, onEnd: @escaping () -> Void) {
         slider = MenuSlider(range: range, trackGradient: trackGradient, onChange: onChange, onEnd: onEnd)
+        slider.valueDescription = valueDescription
         super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: MenuMetrics.sliderHeight))
         slider.setAccessibilityLabel(label)
         let symbolWidth = MenuMetrics.sliderSymbolWidth
@@ -140,6 +143,10 @@ final class SliderRowView: NSView {
             .withSymbolConfiguration(.init(pointSize: MenuMetrics.fontSize, weight: .regular))
         view.contentTintColor = .labelColor
         view.imageAlignment = .alignCenter
+        // Decoration: the slider beside it is labelled, and VoiceOver would read the symbol's
+        // English name.
+        view.setAccessibilityElement(false)
+        view.cell?.setAccessibilityElement(false)
         return view
     }
 }
@@ -152,6 +159,12 @@ final class MenuSlider: NSSlider {
     private let onChange: (Double) -> Void
     private let onEnd: () -> Void
     private(set) var isTracking = false
+    /// The value as VoiceOver reads it; see ``SliderRowView``.
+    var valueDescription: ((Double) -> String)?
+
+    override func accessibilityValueDescription() -> String? {
+        valueDescription.map { $0(doubleValue) } ?? super.accessibilityValueDescription()
+    }
 
     init(range: ClosedRange<Double>, trackGradient: NSGradient?, onChange: @escaping (Double) -> Void,
          onEnd: @escaping () -> Void) {
@@ -276,11 +289,12 @@ final class SubmenuRowView: NSView {
             if value != oldValue {
                 needsDisplay = true
                 setAccessibilityValue(value)
+                updateItemTitle()
             }
         }
     }
 
-    private let title: String
+    let title: String
     /// Measured on the standard item: title, arrow and arrow size.
     private static let height: CGFloat = 24
     private static let titleX: CGFloat = 28
@@ -299,6 +313,17 @@ final class SubmenuRowView: NSView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        updateItemTitle()
+    }
+
+    /// VoiceOver reads an item with a submenu from the item's title, not from this view, so the
+    /// title carries what the row shows: "Turn Off After, 3 min". The menu does not draw it.
+    private func updateItemTitle() {
+        enclosingMenuItem?.title = value.isEmpty ? title : "\(title), \(value)"
+    }
 
     private static var font: NSFont { .menuFont(ofSize: 0) }
 

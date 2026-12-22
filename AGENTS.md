@@ -42,7 +42,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `scripts/build-app.sh` | Builds `build/iScreenBar Menu.app` with `xcodebuild` (Release, Apple silicon only), signed ad hoc |
 | `scripts/release.sh` | Archives, signs with Developer ID, notarizes and staples the app and packs `build/release/iScreenBar-Menu-<version>.zip` with its SHA-256; needs the team ID, the Developer ID certificate and an App Store Connect API key, all outside the repository (see the script). Publishing stays manual |
 | `scripts/install-app.sh` | Builds the app, installs it in `/Applications` and opens it |
-| `scripts/run-demo.sh` | Builds and runs the demo; its window can open the menu when a full menu bar hides the icon |
+| `scripts/run-demo.sh` | Builds and runs the demo; its window can open the menu when a full menu bar hides the icon. Arguments go to the demo: `-DemoAppearance light` or `dark` and `-AppleLanguages '(fr)'` show the menu in that appearance and language without changing the system's |
 | `Tests/iScreenBarKitTests` | Swift Testing: exact bytes of every command, status decoding, `LampDevice` against a fake connection |
 | `Tests/StudioDisplaySupportTests` | Detection rules and `SleepSync` against a fake lamp and a private notification center |
 | `Tests/LampControlTests` | `LampModel` against a fake device, `LampSettings` against a private defaults suite |

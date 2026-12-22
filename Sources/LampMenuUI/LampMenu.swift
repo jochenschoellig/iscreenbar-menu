@@ -42,11 +42,13 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         let lamp = controller.lamp
         brightnessRow = SliderRowView(
             label: localized("Brightness"), range: 1...100, lowSymbol: "sun.min.fill", highSymbol: "sun.max.fill",
+            valueDescription: { ($0 / 100).formatted(.percent.precision(.fractionLength(0))) },
             onChange: { lamp.setBrightness(Int($0.rounded()), isFinal: false) },
             onEnd: { lamp.setBrightness(lamp.brightness, isFinal: true) })
         colorTemperatureRow = SliderRowView(
             label: localized("Color Temperature"), range: 2700...6500, lowSymbol: "thermometer.sun", highSymbol: "thermometer.snowflake",
             trackGradient: Self.colorTemperatureGradient,
+            valueDescription: { "\(Int($0.rounded())) K" },
             onChange: { lamp.setColorTemperature(Int(($0 / 100).rounded()) * 100, isFinal: false) },
             onEnd: { lamp.setColorTemperature(lamp.colorTemperature, isFinal: true) })
         super.init()
