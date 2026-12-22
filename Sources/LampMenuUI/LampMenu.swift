@@ -30,8 +30,8 @@ public final class LampMenu: NSObject, NSMenuDelegate {
     private var connectedItems: [NSMenuItem] = []
     private var sleepSyncItem = NSMenuItem()
     private var presenceItems: [NSMenuItem] = []
-    private var awayItem = NSMenuItem()
-    private var sensitivityItem = NSMenuItem()
+    private let awayRow = SubmenuRowView(title: localized("Turn Off After"))
+    private let sensitivityRow = SubmenuRowView(title: localized("Sensitivity"))
     private var awayChoices: [(view: MenuChoiceView, minutes: Int)] = []
     private var sensitivityChoices: [(view: MenuChoiceView, sensitivity: PresenceSensitivity)] = []
     private let brightnessRow: SliderRowView
@@ -114,9 +114,10 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         sensitivityChoices = PresenceSensitivity.allCases.map { sensitivity in
             (MenuChoiceView(title: Self.title(of: sensitivity)) { lamp.presenceSensitivity = sensitivity }, sensitivity)
         }
-        awayItem = add(submenu(localized("Turn Off After"), choices: awayChoices.map(\.view)))
-        sensitivityItem = add(submenu(localized("Sensitivity"), choices: sensitivityChoices.map(\.view)))
-        presenceItems = [awayItem, sensitivityItem]
+        presenceItems = [
+            add(submenu(awayRow, choices: awayChoices.map(\.view))),
+            add(submenu(sensitivityRow, choices: sensitivityChoices.map(\.view)))
+        ]
 
         add(.separator())
         add(NSMenuItem(title: localized("Quit iScreenBar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
@@ -157,10 +158,10 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         return item
     }
 
-    /// An indented item with a submenu of choices.
-    private func submenu(_ title: String, choices: [MenuChoiceView]) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-        item.indentationLevel = 1
+    /// An item, shown by `row`, with a submenu of choices.
+    private func submenu(_ row: SubmenuRowView, choices: [MenuChoiceView]) -> NSMenuItem {
+        let item = NSMenuItem()
+        item.view = row
         let submenu = NSMenu()
         submenu.autoenablesItems = false
         for view in choices {
@@ -207,34 +208,15 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             presenceItems.forEach { setHidden($0, !showsPresence) }
             let minutes = lamp.presenceAwayMinutes
             awayChoices.forEach { $0.view.isChecked = $0.minutes == minutes }
-            setTitle(of: awayItem, localized("Turn Off After"), value: Self.title(ofMinutes: minutes))
+            awayRow.value = Self.title(ofMinutes: minutes)
             let sensitivity = lamp.presenceSensitivity
             sensitivityChoices.forEach { $0.view.isChecked = $0.sensitivity == sensitivity }
-            setTitle(of: sensitivityItem, localized("Sensitivity"), value: Self.title(of: sensitivity))
+            sensitivityRow.value = Self.title(of: sensitivity)
         } onChange: { [weak self] in
             RunLoop.main.perform(inModes: [.common]) {
                 MainActor.assumeIsolated { self?.update() }
             }
         }
-    }
-
-    /// Where the value of a submenu item ends, measured from the start of its title: a little
-    /// before the submenu's arrow.
-    private static let valueTabLocation: CGFloat = 214
-
-    /// Gives a submenu item its title and, on the right in secondary text, the current value.
-    private func setTitle(of item: NSMenuItem, _ title: String, value: String) {
-        guard item.attributedTitle?.string != "\(title)\t\(value)" else { return }
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.tabStops = [NSTextTab(textAlignment: .right, location: Self.valueTabLocation)]
-        let font = NSFont.menuFont(ofSize: 0)
-        let text = NSMutableAttributedString(string: "\(title)\t", attributes: [.font: font, .paragraphStyle: paragraph])
-        text.append(NSAttributedString(string: value, attributes: [
-            // The menu draws this colour in white while the item is highlighted.
-            .font: font, .paragraphStyle: paragraph, .foregroundColor: NSColor.secondaryLabelColor
-        ]))
-        item.title = title
-        item.attributedTitle = text
     }
 
     /// Changes an item only when needed: every change makes an open menu lay out its items again.

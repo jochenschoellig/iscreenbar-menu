@@ -283,6 +283,67 @@ final class MenuRowView: NSView {
     }
 }
 
+/// An indented item that opens a submenu, drawn like a standard one, with the current value in
+/// secondary text right before the arrow. A standard item cannot place it there: the menu keeps
+/// a column for key equivalents (⌘Q) between title and arrow.
+final class SubmenuRowView: NSView {
+    var value = "" {
+        didSet {
+            if value != oldValue {
+                needsDisplay = true
+                setAccessibilityValue(value)
+            }
+        }
+    }
+
+    private let title: String
+    /// Measured on the standard item: title, arrow and arrow size.
+    private static let height: CGFloat = 24
+    private static let titleX: CGFloat = 28
+    /// Where the arrow image ends; the symbol has a little space on its right.
+    private static let arrowMaxX: CGFloat = 288
+    private static let valueSpacing: CGFloat = 6
+
+    init(title: String) {
+        self.title = title
+        super.init(frame: NSRect(x: 0, y: 0, width: MenuMetrics.width, height: Self.height))
+        autoresizingMask = [.width]
+        setAccessibilityElement(true)
+        setAccessibilityRole(.menuItem)
+        setAccessibilityLabel(title)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    private static var font: NSFont { .menuFont(ofSize: 0) }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let isHighlighted = enclosingMenuItem?.isHighlighted == true
+        if isHighlighted {
+            NSColor.controlAccentColor.setFill()
+            NSBezierPath(roundedRect: bounds.insetBy(dx: 5, dy: 0), xRadius: 8, yRadius: 8).fill()
+        }
+        let titleColor: NSColor = isHighlighted ? .selectedMenuItemTextColor : .labelColor
+        let valueColor: NSColor = isHighlighted ? .selectedMenuItemTextColor : .secondaryLabelColor
+        var arrowMinX = Self.arrowMaxX
+        if let arrow = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 11, weight: .semibold).applying(.init(paletteColors: [titleColor]))) {
+            arrowMinX = Self.arrowMaxX - arrow.size.width
+            arrow.draw(in: NSRect(x: arrowMinX, y: ((bounds.height - arrow.size.height) / 2).rounded(),
+                                  width: arrow.size.width, height: arrow.size.height))
+        }
+        let titleAttributes: [NSAttributedString.Key: Any] = [.font: Self.font, .foregroundColor: titleColor]
+        let titleHeight = (title as NSString).size(withAttributes: titleAttributes).height
+        let textY = ((bounds.height - titleHeight) / 2).rounded()
+        (title as NSString).draw(at: NSPoint(x: Self.titleX, y: textY), withAttributes: titleAttributes)
+        let valueAttributes: [NSAttributedString.Key: Any] = [.font: Self.font, .foregroundColor: valueColor]
+        let valueWidth = (value as NSString).size(withAttributes: valueAttributes).width
+        (value as NSString).draw(at: NSPoint(x: arrowMinX - Self.valueSpacing - valueWidth, y: textY),
+                                 withAttributes: valueAttributes)
+    }
+}
+
 /// A choice in a submenu, with a checkmark while chosen, drawn like a standard menu item.
 /// Choosing it keeps the menu open, unlike a standard item, so that a change can be followed
 /// in the menu.
