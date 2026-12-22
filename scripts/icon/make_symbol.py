@@ -5,6 +5,8 @@
   every weight and scale), for symbol images in the app, widgets and controls
 - Sources/LampMenuUI/Resources/MenuBarIcon-<state>.svg: plain SVGs of the Regular weight, all in
   one frame so that the lamp never moves between states, for the menu bar
+- App/iScreenBar/AppIcon.icon/Assets/bar.svg and rays.svg: the app icon's symbol layers, level 5
+  in Regular on the 1024 canvas (Icon Composer colours them; make_glow.swift adds the light)
 
 States: level.1 … level.5 (brightness 1–20 %, 21–40 %, 41–60 %, 61–80 %, 81–100 %) and off.
 
@@ -171,6 +173,33 @@ def menu_bar_svg(state):
             f'viewBox="0 0 {w:.4f} {h:.4f}"><g fill="#000000">{body}</g></svg>\n')
 
 
+# The app icon: the symbol ICON_SCALE times its size at 100 pt, its frame's centre at ICON_CENTRE
+# (top-down) on the 1024 canvas, a little above the middle so that the light below it has room.
+ICON_SCALE = 7.4
+ICON_CENTRE = 470
+
+
+def app_icon_layers():
+    x0, y0, x1, y1 = frame("Regular")
+    paths = shapes("Regular", "level.5")
+
+    def svg(layer):
+        body = "".join(f'<path d="{scaled(p)}"/>' for p in layer)
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">'
+                f'<g fill="#FFFFFF">{body}</g></svg>\n')
+
+    def scaled(path):
+        out = []
+        for seg in path:
+            out.append("Z" if seg[0] == "Z" else seg[0] + " ".join(
+                f"{512 + (x - (x0 + x1) / 2) * ICON_SCALE:.2f} {ICON_CENTRE - (y - (y0 + y1) / 2) * ICON_SCALE:.2f}"
+                for x, y in seg[1:]))
+        return "".join(out)
+    bar_bottom = ICON_CENTRE - (-WEIGHTS["Regular"]["s"] / 2 - (y0 + y1) / 2) * ICON_SCALE
+    bar_half = (HALF + WEIGHTS["Regular"]["s"] / 2) * ICON_SCALE
+    return svg(paths[:1]), svg(paths[1:]), bar_bottom, bar_half
+
+
 BASELINES = {"S": 696, "M": 1126, "L": 1556}
 CAP_HEIGHT = 70.459                 # SF Pro at 100 pt
 TEXT = 'style="stroke:none;fill:black;font-family:sans-serif;font-size:13;'
@@ -232,6 +261,10 @@ def main():
         (folder / "Contents.json").write_text(json.dumps(symbol, indent=2) + "\n")
         resource = pathlib.Path(f"Sources/LampMenuUI/Resources/MenuBarIcon-{state.replace('.', '')}.svg")
         resource.write_text(menu_bar_svg(state))
+    bar, rays, bar_bottom, bar_half = app_icon_layers()
+    pathlib.Path("App/iScreenBar/AppIcon.icon/Assets/bar.svg").write_text(bar)
+    pathlib.Path("App/iScreenBar/AppIcon.icon/Assets/rays.svg").write_text(rays)
+    print(f"app icon: bar bottom at {bar_bottom:.1f}, bar half width {bar_half:.1f} (make_glow.swift)")
     for weight, spec in WEIGHTS.items():
         s = spec["s"]
         xs = sorted(a[0] for a, _ in level_axes(weight)[1])

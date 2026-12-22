@@ -5,7 +5,8 @@ import AppKit
 import CoreImage
 
 let size = 1024
-let barBottom = 512 - 34 * 6.2 + 22 * 6.2          // from make_symbol.py, in top-down coordinates
+let barBottom = 331.6                               // make_symbol.py prints both, top-down coordinates
+let barHalf = 251.6
 let top = Double(size) - barBottom                  // the same in AppKit's bottom-up coordinates
 
 let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8,
@@ -14,10 +15,10 @@ let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: 
 NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 let cone = NSBezierPath()
-cone.move(to: NSPoint(x: 512 - 345, y: top))
-cone.line(to: NSPoint(x: 512 + 345, y: top))
-cone.line(to: NSPoint(x: 512 + 560, y: -40))
-cone.line(to: NSPoint(x: 512 - 560, y: -40))
+cone.move(to: NSPoint(x: 512 - barHalf * 0.93, y: top))
+cone.line(to: NSPoint(x: 512 + barHalf * 0.93, y: top))
+cone.line(to: NSPoint(x: 512 + barHalf * 1.75, y: -40))
+cone.line(to: NSPoint(x: 512 - barHalf * 1.75, y: -40))
 cone.close()
 cone.addClip()
 NSGradient(colors: [NSColor(srgbRed: 1, green: 0.87, blue: 0.64, alpha: 0.6),
