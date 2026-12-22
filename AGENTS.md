@@ -47,6 +47,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Tests/StudioDisplaySupportTests` | Detection rules and `SleepSync` against a fake lamp and a private notification center |
 | `Tests/LampControlTests` | `LampModel` against a fake device, `LampSettings` against a private defaults suite |
 | `Tests/LampMenuUITests` | Every language has every text, with the same placeholders |
+| `scripts/changelog-section.py` | Prints one version's section of `CHANGELOG.md`, for the notes of a GitHub release |
 | `scripts/check.sh` | Package and app build without warnings, tests, secret scan, CJK text scan; run it before every commit. CI runs it only when started by hand, before a release |
 
 `iScreenBarKit` stays limited to this one product's interface: no app state, scenes, UI or display
@@ -81,6 +82,21 @@ talks to the lamp.
 - BenQ and Apple names only to describe compatibility (see `NOTICE.md`); no BenQ artwork or logos.
 - No SF Symbols in the app icon or other artwork that identifies the app: the SF Symbols licence
   forbids them there. The menu's own controls may use SF Symbols.
+
+## Releases
+
+1. Every change a user notices gets a line in `CHANGELOG.md` under `[Unreleased]`, in the same
+   pull request.
+2. For a release: move the lines to a new section `## [x.y.z] - YYYY-MM-DD`, set
+   `MARKETING_VERSION` (and raise `CURRENT_PROJECT_VERSION`) in `Config/Project.xcconfig`, and
+   merge that.
+3. Run the CI by hand on `main` (`gh workflow run CI`) and wait for it.
+4. On a clean `main`: `./scripts/release.sh`. It refuses a dirty tree and a version without
+   changelog notes.
+5. Check the ZIP on a quarantined copy: `spctl -a -vv` must say “Notarized Developer ID”.
+6. Only with the maintainer's OK: tag `vx.y.z`, push the tag and publish with
+   `gh release create vx.y.z build/release/iScreenBar-Menu-x.y.z.zip
+   build/release/iScreenBar-Menu-x.y.z.zip.sha256 --notes "$(scripts/changelog-section.py x.y.z)"`.
 
 ## Working with the maintainer
 
