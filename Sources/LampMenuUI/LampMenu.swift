@@ -51,7 +51,7 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             onChange: { lamp.setBrightness(Int($0.rounded()), isFinal: false) },
             onEnd: { lamp.setBrightness(lamp.brightness, isFinal: true) })
         colorTemperatureRow = SliderRowView(
-            label: "Colour Temperature", range: 2700...6500, lowSymbol: "thermometer.low", highSymbol: "thermometer.high",
+            label: "Colour Temperature", range: 2700...6500, lowSymbol: "thermometer.sun", highSymbol: "thermometer.snowflake",
             onChange: { lamp.setColorTemperature(Int(($0 / 100).rounded()) * 100, isFinal: false) },
             onEnd: { lamp.setColorTemperature(lamp.colorTemperature, isFinal: true) })
         super.init()
