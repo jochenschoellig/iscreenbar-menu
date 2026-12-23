@@ -25,7 +25,8 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 - Out of scope, also not as a hidden or debug option: network access of any kind (including smart
   lights), any other integration with displays or other devices (display brightness, ambient light
   sensors, True Tone or the display's white point: no public API offers it, and the earlier fork
-  read it from the private CoreBrightness framework; dropped by the maintainer), private Apple frameworks or undocumented API, analytics, telemetry.
+  read it from the private CoreBrightness framework; dropped by the maintainer), private Apple
+  frameworks or undocumented API, analytics, telemetry.
   Proposing a feature outside this list needs the maintainer's consent first.
 - Talk only to the USB device with VID `0x04A5` / PID `0x2501`.
 
