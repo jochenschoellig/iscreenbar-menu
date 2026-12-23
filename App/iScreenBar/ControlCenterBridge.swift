@@ -1,3 +1,5 @@
+import ControlSupport
+import Darwin
 import Foundation
 import LampControl
 import Observation
@@ -24,7 +26,40 @@ final class ControlCenterBridge {
                 DispatchQueue.main.async { MainActor.assumeIsolated { bridge.lamp.setPower(on: on) } }
             }, name as CFString, nil, .deliverImmediately)
         }
+        restartExtensionAfterUpdate()
         publish()
+    }
+
+    /// On the first launch of a new build, ends the extension's process if one still runs: macOS
+    /// keeps the process of the build before an update and shows the old control until it ends
+    /// (observed on macOS 27). The system starts the new extension when it next needs the control,
+    /// and ``publish()`` asks for that.
+    private func restartExtensionAfterUpdate() {
+        let key = "controlsExtensionBuild"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        guard UserDefaults.standard.string(forKey: key) != build else { return }
+        UserDefaults.standard.set(build, forKey: key)
+        guard let executable = Bundle.main.builtInPlugInsURL?
+            .appendingPathComponent("iScreenBar Controls.appex/Contents/MacOS/iScreenBar Controls")
+            .resolvingSymlinksInPath().path else { return }
+        for pid in Self.processes(withExecutable: executable) where pid != getpid() {
+            kill(pid, SIGTERM)
+        }
+    }
+
+    /// The processes of this user that run the executable at `path`.
+    private static func processes(withExecutable path: String) -> [pid_t] {
+        let count = proc_listallpids(nil, 0)
+        guard count > 0 else { return [] }
+        var pids = [pid_t](repeating: 0, count: Int(count) * 2)
+        let filled = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
+        guard filled > 0 else { return [] }
+        let buffer = UnsafeMutablePointer<CChar>.allocate(capacity: Int(MAXPATHLEN) * 4)
+        defer { buffer.deallocate() }
+        return pids.prefix(Int(filled)).filter { pid in
+            pid > 0 && proc_pidpath(pid, buffer, UInt32(MAXPATHLEN) * 4) > 0
+                && String(cString: buffer) == path
+        }
     }
 
     /// Writes the state if it changed and registers for the next change.
@@ -46,9 +81,6 @@ final class ControlCenterBridge {
         pendingReload = Task {
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled else { return }
-            let d = ControlShared.defaults
-            d?.set((d?.integer(forKey: "diagReloads") ?? 0) + 1, forKey: "diagReloads")
-            d?.set(Date().timeIntervalSince1970, forKey: "diagLastReload")
             ControlCenter.shared.reloadControls(ofKind: ControlShared.lightControlKind)
         }
     }

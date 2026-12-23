@@ -13,6 +13,11 @@ xcodebuild -quiet -project iScreenBar.xcodeproj -scheme iScreenBar -configuratio
   -derivedDataPath build/DerivedData \
   CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
   build
+# macOS registers the Control Center extension of every built copy of the app, and a build copy can
+# then stand in for the installed app's extension. Unregister the copies under build/.
+for appex in build/**/"iScreenBar Controls.appex"(N/); do
+  pluginkit -r "$appex" 2>/dev/null || true
+done
 
 # grep exits 1 when nothing matches and 2 on errors; only a match (0) fails the check.
 # Files are listed by git so that ignored build output is not scanned.

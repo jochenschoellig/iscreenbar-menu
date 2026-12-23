@@ -1,4 +1,5 @@
 import AppIntents
+import ControlSupport
 import SwiftUI
 import WidgetKit
 
@@ -23,41 +24,29 @@ struct LightControl: ControlWidget {
         .description("Turns the light on or off and shows its brightness.")
     }
 
-    /// The symbol's colour while the light is on, following the colour temperature: amber at
-    /// 2700 K to a clear light blue at 6500 K. The cool end is blue, not white, so that it stays
-    /// visible on the white tile of a control that is on.
-    static func tint(forKelvin kelvin: Int) -> Color {
-        let stops: [(kelvin: Double, rgb: (Double, Double, Double))] = [
-            (2700, (1.00, 0.55, 0.10)), (4000, (0.98, 0.70, 0.18)),
-            (5000, (0.88, 0.76, 0.30)), (6500, (0.35, 0.60, 0.95))
-        ]
-        let k = min(max(Double(kelvin), stops.first!.kelvin), stops.last!.kelvin)
-        let upper = stops.firstIndex { $0.kelvin >= k } ?? stops.count - 1
-        let lower = max(upper - 1, 0)
-        let (a, b) = (stops[lower], stops[upper])
-        let t = b.kelvin == a.kelvin ? 0 : (k - a.kelvin) / (b.kelvin - a.kelvin)
-        return Color(red: a.rgb.0 + (b.rgb.0 - a.rgb.0) * t,
-                     green: a.rgb.1 + (b.rgb.1 - a.rgb.1) * t,
-                     blue: a.rgb.2 + (b.rgb.2 - a.rgb.2) * t)
+    private static func tint(forKelvin kelvin: Int) -> Color {
+        let rgb = LightControlContent.tint(forKelvin: kelvin)
+        return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
     }
 
-    /// Our lamp symbol, as in the menu bar: light in five levels of brightness, or off.
     private static func symbol(_ state: ControlShared.LampState, isOn: Bool) -> String {
-        guard state.isConnected, isOn else { return "iscreenbar.off" }
-        let level = min(5, max(1, (state.brightness + 19) / 20))
-        return "iscreenbar.level.\(level)"
+        LightControlContent.symbolName(for: state, isOn: isOn)
     }
 
+    /// "33 %, Auto", "100 %, Video", "50 %, 3000 K", "Off" or "Not Connected".
     private static func valueText(_ state: ControlShared.LampState, isOn: Bool) -> String {
-        guard state.isConnected else { return String(localized: "Not Connected") }
-        guard isOn else { return String(localized: "Off") }
-        // The brightness, then the active mode, or else the colour temperature: "33 %, Auto",
-        // "100 %, Video", "50 %, 3000 K". Video mode wins when both modes are on.
-        let brightness = (Double(state.brightness) / 100).formatted(.percent.precision(.fractionLength(0)))
-        let detail = state.isVideoModeOn ? String(localized: "Video")
-            : state.isAutoLightOn ? String(localized: "Auto")
-            : "\(state.colorTemperature) K"
-        return "\(brightness), \(detail)"
+        switch LightControlContent.value(for: state, isOn: isOn) {
+        case .notConnected: return String(localized: "Not Connected")
+        case .off: return String(localized: "Off")
+        case .on(let brightness, let detail):
+            let percent = (Double(brightness) / 100).formatted(.percent.precision(.fractionLength(0)))
+            let text = switch detail {
+            case .videoMode: String(localized: "Video")
+            case .autoLight: String(localized: "Auto")
+            case .colorTemperature(let kelvin): "\(kelvin) K"
+            }
+            return "\(percent), \(text)"
+        }
     }
 
     struct Provider: ControlValueProvider {
@@ -66,11 +55,7 @@ struct LightControl: ControlWidget {
         }
 
         func currentValue() async throws -> ControlShared.LampState {
-            // Diagnostics for the test branch: how often and when macOS asks for the value.
-            let d = ControlShared.defaults
-            d?.set((d?.integer(forKey: "diagProviderCalls") ?? 0) + 1, forKey: "diagProviderCalls")
-            d?.set(Date().timeIntervalSince1970, forKey: "diagProviderLastCall")
-            return ControlShared.LampState.read()
+            ControlShared.LampState.read()
         }
     }
 }

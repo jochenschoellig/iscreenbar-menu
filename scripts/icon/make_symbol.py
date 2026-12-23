@@ -1,9 +1,8 @@
 """Writes the iScreenBar menu bar symbol in all its states, from one geometry:
 
-- App/iScreenBar/Assets.xcassets/iscreenbar.<state>.symbolset: custom SF Symbol templates
+- App/Controls/Assets.xcassets/iscreenbar.<state>.symbolset: custom SF Symbol templates
   (variable templates: Ultralight-S, Regular-S and Black-S, from which the system interpolates
-  every weight and scale), for symbol images in the app, widgets and controls; the same in
-  App/Controls/Assets.xcassets for the Control Center extension, which has its own bundle
+  every weight and scale), for the Control Center control, which shows only catalog symbols
 - Sources/LampMenuUI/Resources/MenuBarIcon-<state>.svg: plain SVGs of the Regular weight, all in
   one frame so that the lamp never moves between states, for the menu bar
 - App/iScreenBar/AppIcon.icon/Assets/bar.svg and rays.svg: the app icon's symbol layers, level 5
@@ -254,7 +253,7 @@ def template_svg(name, state):
 
 def main():
     info = {"info": {"author": "xcode", "version": 1}}
-    for catalog in [pathlib.Path("App/iScreenBar/Assets.xcassets"), pathlib.Path("App/Controls/Assets.xcassets")]:
+    for catalog in [pathlib.Path("App/Controls/Assets.xcassets")]:
         catalog.mkdir(exist_ok=True)
         (catalog / "Contents.json").write_text(json.dumps(info, indent=2) + "\n")
         for state in STATES:

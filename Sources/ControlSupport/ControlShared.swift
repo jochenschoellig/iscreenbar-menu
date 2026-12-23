@@ -3,43 +3,55 @@ import Foundation
 /// What the app and its Control Center extension share: the lamp's state, which the app writes
 /// to their app group's defaults, and the Darwin notifications the extension posts to ask the app
 /// to switch the light. The extension runs sandboxed and cannot talk to the lamp itself.
-enum ControlShared {
+public enum ControlShared {
     /// The kind of the light control.
-    static let lightControlKind = "io.github.jochenschoellig.iscreenbar-menu.light"
+    public static let lightControlKind = "io.github.jochenschoellig.iscreenbar-menu.light"
 
     /// The app group, from the Info.plist key `IScreenBarAppGroup`, which the build fills in with
     /// the signing team's prefix.
-    static var appGroup: String? {
+    public static var appGroup: String? {
         Bundle.main.object(forInfoDictionaryKey: "IScreenBarAppGroup") as? String
     }
 
-    static var defaults: UserDefaults? {
+    public static var defaults: UserDefaults? {
         appGroup.flatMap(UserDefaults.init(suiteName:))
     }
 
-    enum Key {
-        static let isConnected = "lampIsConnected"
-        static let isOn = "lampIsOn"
-        static let brightness = "lampBrightness"
-        static let colorTemperature = "lampColorTemperature"
-        static let isAutoLightOn = "lampIsAutoLightOn"
-        static let isVideoModeOn = "lampIsVideoModeOn"
+    public enum Key {
+        public static let isConnected = "lampIsConnected"
+        public static let isOn = "lampIsOn"
+        public static let brightness = "lampBrightness"
+        public static let colorTemperature = "lampColorTemperature"
+        public static let isAutoLightOn = "lampIsAutoLightOn"
+        public static let isVideoModeOn = "lampIsVideoModeOn"
     }
 
     /// Posted by the extension: turn the light on or off.
-    static let turnOnNotification = "io.github.jochenschoellig.iscreenbar-menu.light.on"
-    static let turnOffNotification = "io.github.jochenschoellig.iscreenbar-menu.light.off"
+    public static let turnOnNotification = "io.github.jochenschoellig.iscreenbar-menu.light.on"
+    public static let turnOffNotification = "io.github.jochenschoellig.iscreenbar-menu.light.off"
 
     /// The lamp's state as the app last saw it.
-    struct LampState: Equatable {
-        var isConnected: Bool
-        var isOn: Bool
-        var brightness: Int
-        var colorTemperature: Int = 0
-        var isAutoLightOn = false
-        var isVideoModeOn = false
+    public struct LampState: Equatable, Sendable {
+        public var isConnected: Bool
+        public var isOn: Bool
+        public var brightness: Int
+        public var colorTemperature: Int = 0
+        public var isAutoLightOn = false
+        public var isVideoModeOn = false
 
-        static func read() -> LampState {
+        public init(isConnected: Bool, isOn: Bool, brightness: Int, colorTemperature: Int = 0,
+                    isAutoLightOn: Bool = false, isVideoModeOn: Bool = false) {
+            self.isConnected = isConnected
+            self.isOn = isOn
+            self.brightness = brightness
+            self.colorTemperature = colorTemperature
+            self.isAutoLightOn = isAutoLightOn
+            self.isVideoModeOn = isVideoModeOn
+        }
+
+        /// The state in `defaults`, by default the app group's; a lamp that is not connected
+        /// while there is none.
+        public static func read(from defaults: UserDefaults? = ControlShared.defaults) -> LampState {
             let d = defaults
             return LampState(isConnected: d?.bool(forKey: Key.isConnected) ?? false,
                              isOn: d?.bool(forKey: Key.isOn) ?? false,
@@ -49,7 +61,7 @@ enum ControlShared {
                              isVideoModeOn: d?.bool(forKey: Key.isVideoModeOn) ?? false)
         }
 
-        func write() {
+        public func write(to defaults: UserDefaults? = ControlShared.defaults) {
             let d = defaults
             d?.set(isConnected, forKey: Key.isConnected)
             d?.set(isOn, forKey: Key.isOn)
@@ -60,7 +72,7 @@ enum ControlShared {
         }
     }
 
-    static func post(_ name: String) {
+    public static func post(_ name: String) {
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
                                              CFNotificationName(name as CFString), nil, nil, true)
     }

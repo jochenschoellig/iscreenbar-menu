@@ -13,6 +13,7 @@ let package = Package(
         .library(name: "StudioDisplaySupport", targets: ["StudioDisplaySupport"]),
         .library(name: "LampControl", targets: ["LampControl"]),
         .library(name: "CameraSupport", targets: ["CameraSupport"]),
+        .library(name: "ControlSupport", targets: ["ControlSupport"]),
         .library(name: "LampMenuUI", targets: ["LampMenuUI"])
     ],
     targets: [
@@ -20,12 +21,14 @@ let package = Package(
         .target(name: "StudioDisplaySupport", dependencies: ["iScreenBarKit"]),
         .target(name: "LampControl", dependencies: ["iScreenBarKit"]),
         .target(name: "CameraSupport", dependencies: ["LampControl"]),
+        .target(name: "ControlSupport"),
         .target(name: "LampMenuUI", dependencies: ["iScreenBarKit", "LampControl"], resources: [.process("Resources")]),
         .executableTarget(name: "iScreenBarDemo", dependencies: ["iScreenBarKit", "LampControl", "LampMenuUI"]),
         .testTarget(name: "iScreenBarKitTests", dependencies: ["iScreenBarKit"]),
         .testTarget(name: "StudioDisplaySupportTests", dependencies: ["StudioDisplaySupport"]),
         .testTarget(name: "LampControlTests", dependencies: ["LampControl"]),
         .testTarget(name: "CameraSupportTests", dependencies: ["CameraSupport"]),
+        .testTarget(name: "ControlSupportTests", dependencies: ["ControlSupport", "LampMenuUI"]),
         .testTarget(name: "LampMenuUITests", dependencies: ["LampMenuUI"])
     ]
 )
