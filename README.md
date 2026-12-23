@@ -153,6 +153,8 @@ unavailable menu bar items.
 - [ ] **Scenes**: save and recall your favourite light settings
 - [ ] **Camera Sync**: video mode turns on while a camera is in use and off again afterwards
 - [ ] **True Tone Sync**: the lamp's colour temperature follows your display's True Tone
+- [ ] **Automatic updates**: the app checks for new releases on GitHub and installs them; the
+  check can be turned off, and until then the app makes no network connections at all
 
 Ideas and wishes are welcome as [issues](https://github.com/jochenschoellig/iscreenbar-menu/issues).
 

@@ -14,7 +14,10 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 - Planned with the maintainer's consent, not built yet (listed in the README under “Coming next”):
   widgets, controls and Shortcuts actions, scenes, **Camera Sync** (video mode while a camera is in
   use, from public CoreMediaIO events) and **True Tone Sync** (the lamp's colour temperature
-  following the display's True Tone, with public API only). Each still needs its own design and the
+  following the display's True Tone, with public API only) and **automatic updates** (a check for
+  new releases on GitHub that can be turned off). Automatic updates are the only planned exception
+  to “no network access”: before they are built, this rule, the README's privacy section and the
+  changelog must say exactly what is sent where. Each still needs its own design and the
   maintainer's go-ahead before it is built.
 - Out of scope, also not as a hidden or debug option: network access of any kind (including smart
   lights), any other integration with displays or other devices (display brightness, ambient light
