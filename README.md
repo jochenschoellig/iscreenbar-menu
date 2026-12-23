@@ -38,7 +38,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-    <img src="docs/images/hero-light.png" width="880" alt="The app icon beside the menu: a switch for the light, sliders for brightness and colour temperature, and the modes auto light, video mode, Sleep Sync and presence detection">
+    <img src="docs/images/hero-light.png" width="880" alt="The app icon beside the menu: a switch for the light, sliders for brightness and colour temperature, the modes auto light and video mode, and the settings Camera Sync, Sleep Sync and presence detection">
   </picture>
 </p>
 
@@ -54,34 +54,35 @@
       connected; an iMac does not need it.<br><br>
     </td>
     <td width="50%" valign="top">
-      <b>👻 There when the lamp is</b><br><br>
-      The icon appears when you plug the lamp in and disappears a few seconds after you unplug
-      it. Take your MacBook from the desk and the menu bar stays clean; come back and the lamp is
-      one click away again.<br><br>
+      <b>🎥 Ready for your video calls</b><br><br>
+      With <b>Camera Sync</b> the lamp switches to video mode as soon as any app uses a camera,
+      and back a second after the call. A lamp that is off stays off. The app learns only that a
+      camera is running, never what it sees, and needs no camera access.<br><br>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <b>👻 There when the lamp is</b><br><br>
+      The icon appears when you plug the lamp in and disappears a few seconds after you unplug
+      it. Take your MacBook from the desk and the menu bar stays clean; come back and the lamp is
+      one click away again. The app starts with your Mac and waits quietly for the lamp.<br><br>
+    </td>
+    <td width="50%" valign="top">
       <b>🎛️ Feels like part of macOS</b><br><br>
       The menu is built like the system's own menu bar menus, such as Wi-Fi, Battery or Keyboard
-      Brightness: a switch, two sliders and the lamp's modes, in light and dark mode. The menu
-      bar symbol shows the brightness in five levels.<br><br>
+      Brightness: a switch, two sliders, the lamp's modes and the settings, in light and dark mode.
+      The menu bar symbol shows the brightness in five levels.<br><br>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <b>🔒 Private and lightweight</b><br><br>
       No BenQ software, no account, no network connections, no analytics. The app talks to the
       lamp directly over USB and does nothing in the background while you do not use it.<br><br>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <b>🌍 Speaks your language</b><br><br>
       English, German, French, Spanish and Portuguese, following the language you set in macOS.<br><br>
-    </td>
-    <td width="50%" valign="top">
-      <b>🚀 Starts with your Mac</b><br><br>
-      The app adds itself to the login items once and then waits quietly for the lamp. Remove it
-      in System Settings, and it stays removed.<br><br>
     </td>
   </tr>
 </table>
@@ -113,6 +114,11 @@
     <td align="center">🎥</td>
     <td><b>Video&nbsp;mode</b></td>
     <td>The lamp's light for video calls</td>
+  </tr>
+  <tr>
+    <td align="center">📷</td>
+    <td><b>Camera&nbsp;Sync</b></td>
+    <td>Video mode while any app uses a camera and the light is on, and off again a second after the call</td>
   </tr>
   <tr>
     <td align="center">🙋</td>
@@ -151,7 +157,6 @@ unavailable menu bar items.
 - [ ] **Widgets** for the desktop and Notification Centre
 - [ ] **Controls** for Control Center and the menu bar, and **Shortcuts actions**
 - [ ] **Scenes**: save and recall your favourite light settings
-- [ ] **Camera Sync**: video mode turns on while a camera is in use and off again afterwards
 - [ ] **True Tone Sync**: the lamp's colour temperature follows your display's True Tone
 - [ ] **Automatic updates**: the app checks for new releases on GitHub and installs them; the
   check can be turned off, and until then the app makes no network connections at all
@@ -194,8 +199,9 @@ if you like, remove its settings with `defaults delete io.github.jochenschoellig
 <summary><b>Privacy</b></summary>
 
 The app makes no network connections, collects no data and has no analytics. It talks only to
-the iScreenBar's USB device (VID 0x04A5, PID 0x2501) and, for Sleep Sync, listens for the system's
-display sleep and wake notifications. Its only settings are stored in its own preferences.
+the iScreenBar's USB device (VID 0x04A5, PID 0x2501). For Sleep Sync it listens for the system's
+display sleep and wake notifications; for Camera Sync, macOS tells it whether any camera is
+running (CoreMediaIO), never what the camera sees, so it needs no camera access. Its only settings are stored in its own preferences.
 
 </details>
 

@@ -10,7 +10,7 @@ import AppKit
 //     --width 512 --height 512 --scale 1; done
 //   swift scripts/docs/make_hero.swift "$TMPDIR"
 let s = CommandLine.arguments[1]                              // where the exported icons are
-let W = 1760.0, H = 1000.0, bar = 56.0                       // 2 px per point: a 28 pt menu bar
+let W = 1760.0, H = 1080.0, bar = 56.0                       // 2 px per point: a 28 pt menu bar
 func symbol(_ name: String, _ size: Double, _ weight: NSFont.Weight, _ colour: NSColor) -> NSImage {
   let base = NSImage(systemSymbolName: name, accessibilityDescription: nil)!
     .withSymbolConfiguration(.init(pointSize: size, weight: weight))!
@@ -77,9 +77,9 @@ for (appearance, rendition) in [("light", "Default"), ("dark", "Dark")] {
   // the menu, its left edge under the selected item, just below the bar
   let menu = NSImage(contentsOfFile: "docs/images/menu-\(appearance).png")!
   let k = 1.05
-  let panelSize = NSSize(width: (650 - 43) * k, height: (759 - 42) * k)
+  let panelSize = NSSize(width: (650 - 43) * k, height: (893 - 42) * k)
   let panel = NSRect(x: min(pill.minX, W - 40 - panelSize.width), y: H - bar - 12 - panelSize.height, width: panelSize.width, height: panelSize.height)
-  let frame = NSRect(x: panel.minX - 43 * k, y: panel.maxY - (802 - 42) * k, width: 694 * k, height: 802 * k)
+  let frame = NSRect(x: panel.minX - 43 * k, y: panel.maxY - (936 - 42) * k, width: 694 * k, height: 936 * k)
   NSGraphicsContext.saveGraphicsState()
   let shadow = NSShadow(); shadow.shadowBlurRadius = 40; shadow.shadowOffset = NSSize(width: 0, height: -12)
   shadow.shadowColor = NSColor(white: 0, alpha: dark ? 0.6 : 0.25); shadow.set()
