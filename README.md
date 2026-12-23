@@ -28,6 +28,13 @@ Planned: saved scenes, Shortcuts actions, desktop widgets and Control Center con
 Other features that depend on other devices, such as following a display's brightness or
 syncing with smart lights, are deliberately out of scope.
 
+### Known limitation
+
+The lamp does not tell the computer when it is operated on the bar itself, and the app does not
+poll it. After you switch or turn the lamp by hand, the menu bar icon keeps its last state until
+the app next reads the lamp: when you open the menu, which always shows the lamp's real state,
+when the displays wake, or when the lamp is plugged in.
+
 ## Requirements
 
 - macOS 26 or later on a Mac with Apple silicon
