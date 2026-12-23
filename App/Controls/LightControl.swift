@@ -14,12 +14,19 @@ struct LightControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: ControlShared.lightControlKind, provider: Provider()) { state in
             ControlWidgetToggle("iScreenBar", isOn: state.isOn, action: SetLightIntent()) { isOn in
-                Label(Self.valueText(state, isOn: isOn), systemImage: isOn ? "lightbulb.max.fill" : "lightbulb")
+                Label(Self.valueText(state, isOn: isOn), image: Self.symbol(state, isOn: isOn))
             }
             .disabled(!state.isConnected)
         }
         .displayName("iScreenBar")
         .description("Turns the light on or off and shows its brightness.")
+    }
+
+    /// Our lamp symbol, as in the menu bar: light in five levels of brightness, or off.
+    private static func symbol(_ state: ControlShared.LampState, isOn: Bool) -> String {
+        guard state.isConnected, isOn else { return "iscreenbar.off" }
+        let level = min(5, max(1, (state.brightness + 19) / 20))
+        return "iscreenbar.level.\(level)"
     }
 
     private static func valueText(_ state: ControlShared.LampState, isOn: Bool) -> String {

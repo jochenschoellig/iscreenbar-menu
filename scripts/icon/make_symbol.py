@@ -2,7 +2,8 @@
 
 - App/iScreenBar/Assets.xcassets/iscreenbar.<state>.symbolset: custom SF Symbol templates
   (variable templates: Ultralight-S, Regular-S and Black-S, from which the system interpolates
-  every weight and scale), for symbol images in the app, widgets and controls
+  every weight and scale), for symbol images in the app, widgets and controls; the same in
+  App/Controls/Assets.xcassets for the Control Center extension, which has its own bundle
 - Sources/LampMenuUI/Resources/MenuBarIcon-<state>.svg: plain SVGs of the Regular weight, all in
   one frame so that the lamp never moves between states, for the menu bar
 - App/iScreenBar/AppIcon.icon/Assets/bar.svg and rays.svg: the app icon's symbol layers, level 5
@@ -253,16 +254,17 @@ def template_svg(name, state):
 
 def main():
     info = {"info": {"author": "xcode", "version": 1}}
-    catalog = pathlib.Path("App/iScreenBar/Assets.xcassets")
-    catalog.mkdir(exist_ok=True)
-    (catalog / "Contents.json").write_text(json.dumps(info, indent=2) + "\n")
+    for catalog in [pathlib.Path("App/iScreenBar/Assets.xcassets"), pathlib.Path("App/Controls/Assets.xcassets")]:
+        catalog.mkdir(exist_ok=True)
+        (catalog / "Contents.json").write_text(json.dumps(info, indent=2) + "\n")
+        for state in STATES:
+            name = f"iscreenbar.{state}"
+            folder = catalog / f"{name}.symbolset"
+            folder.mkdir(exist_ok=True)
+            (folder / f"{name}.svg").write_text(template_svg(name, state))
+            symbol = dict(info, symbols=[{"filename": f"{name}.svg", "idiom": "universal"}])
+            (folder / "Contents.json").write_text(json.dumps(symbol, indent=2) + "\n")
     for state in STATES:
-        name = f"iscreenbar.{state}"
-        folder = catalog / f"{name}.symbolset"
-        folder.mkdir(exist_ok=True)
-        (folder / f"{name}.svg").write_text(template_svg(name, state))
-        symbol = dict(info, symbols=[{"filename": f"{name}.svg", "idiom": "universal"}])
-        (folder / "Contents.json").write_text(json.dumps(symbol, indent=2) + "\n")
         resource = pathlib.Path(f"Sources/LampMenuUI/Resources/MenuBarIcon-{state.replace('.', '')}.svg")
         resource.write_text(menu_bar_svg(state))
     bar, rays, centre, ray_end = app_icon_layers()
