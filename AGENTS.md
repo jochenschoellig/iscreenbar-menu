@@ -11,9 +11,14 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
   Display the lamp's USB port stays powered while the display sleeps (observed by the
   maintainer), so the app turns the lamp off with the displays and back on at wake. It is
   offered only when a Studio Display is connected, never on an iMac, and uses public APIs only.
+- Planned with the maintainer's consent, not built yet (listed in the README under “Coming next”):
+  widgets, controls and Shortcuts actions, scenes, **Camera Sync** (video mode while a camera is in
+  use, from public CoreMediaIO events) and **True Tone Sync** (the lamp's colour temperature
+  following the display's True Tone, with public API only). Each still needs its own design and the
+  maintainer's go-ahead before it is built.
 - Out of scope, also not as a hidden or debug option: network access of any kind (including smart
-  lights), any other integration with displays or other devices (display brightness, True Tone,
-  ambient light sensors), private Apple frameworks or undocumented API, analytics, telemetry.
+  lights), any other integration with displays or other devices (display brightness, ambient light
+  sensors), private Apple frameworks or undocumented API, analytics, telemetry.
   Proposing a feature outside this list needs the maintainer's consent first.
 - Talk only to the USB device with VID `0x04A5` / PID `0x2501`.
 
@@ -37,6 +42,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `App/iScreenBar/Assets.xcassets` | The same symbol as custom SF Symbol templates (`iscreenbar.level.1` … `.level.5`, `iscreenbar.off`; Ultralight, Regular and Black, interpolated by the system), for symbol images in the app |
 | `App/iScreenBar/AppIcon.icon` | The app icon, an Icon Composer document: the same symbol (level 5) as glass on graphite, in a half circle of warm light that begins sharply at the bar, placed on Apple's app icon grid (Icon Composer). Check every appearance with `ictool` (light, dark, clear, tinted) |
 | `scripts/icon/` | `make_symbol.py` writes the symbol from one geometry: the SF Symbol templates and the menu bar SVGs, and documents the symbol's rules; and the app icon's symbol layers (level 5); `make_glow.swift` the icon's light layer. Change the symbol there, never in the SVGs |
+| `scripts/docs/` | The README's images: `make_hero.swift` (menu bar, menu and icon on our own desktop picture), `make_symbol_levels.swift` (the symbol's states), `make_download_button.swift` (the download button). `docs/images/menu-*.png` are captures of the demo's menu |
 | `Sources/LampMenuUI/Localization.swift`, `Resources/` | `localized(_:)` and the string tables, one per language; the keys are the English text |
 | `Sources/iScreenBarDemo` | Demo for working without a lamp: the same menu with `SimulatedLamp`, which answers like the iScreenBar and never talks to a real one, and a window that plugs it in and out |
 | `App/Info.plist` | Bundle metadata (`LSUIElement`); bundle ID `io.github.jochenschoellig.iscreenbar-menu` and version come from the build settings |
@@ -65,8 +71,9 @@ talks to the lamp.
   looked at the lamp, say so.
 - **Protocol changes need tests.** Every command has a test with its exact bytes. Do not change
   the bytes of a command that is known to work without a recorded observation.
-- **Keep the attribution.** The third-party notice in `LICENSE` and the acknowledgements in
-  `README.md` stay as long as code derived from the earlier projects remains.
+- **Keep the attribution.** The third-party notice in `NOTICE.md` (shipped in the app with `LICENSE`)
+  and the acknowledgements in `README.md` stay as long as code derived from the earlier projects
+  remains. `LICENSE` holds only the project's own MIT text, so that GitHub recognises the licence.
 - **No secrets or personal data in the repository**: no tokens, keys, team ID, home directory
   paths, serial numbers or logs from a real machine. Tests use made-up reports.
 - Swift 6 language mode, strict concurrency, no warnings, no third-party dependencies without

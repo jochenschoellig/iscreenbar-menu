@@ -2,7 +2,7 @@
 /// decoded. Pure functions without I/O; ``LampDevice`` sends the reports.
 ///
 /// BenQ does not document this protocol. The byte layout describes observed lamp behaviour, as
-/// worked out by the projects credited in LICENSE and README.
+/// worked out by the projects credited in NOTICE.md and README.
 ///
 /// ## Output report
 ///

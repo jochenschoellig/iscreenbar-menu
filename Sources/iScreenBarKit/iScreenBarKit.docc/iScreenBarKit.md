@@ -47,7 +47,7 @@ lamp's state.
 ### Origin of the protocol
 
 BenQ does not publish this protocol. It was worked out in the open-source projects
-iScreenBar-StudioDisplay-Sync by rogerbush007-a11y and its fork by alexcding; see LICENSE and
+iScreenBar-StudioDisplay-Sync by rogerbush007-a11y and its fork by alexcding; see NOTICE.md and
 README for credits and the licence notice. Other ScreenBar models use other USB IDs and are not
 supported.
 

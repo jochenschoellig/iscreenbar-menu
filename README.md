@@ -1,53 +1,183 @@
-# iScreenBar Menu
-
-Control a BenQ iScreenBar monitor light from the macOS menu bar.
-
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.png">
-    <img src="docs/images/menu-light.png" width="347" alt="The menu: a switch for the light, sliders for brightness and colour temperature, and the modes auto light, video mode, Sleep Sync and presence detection">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-dark.png">
+    <img src="docs/images/icon-light.png" width="128" alt="The app icon: the lamp seen from the front, its light falling below it">
   </picture>
 </p>
 
-iScreenBar Menu does one thing: it controls the lamp. It talks to the iScreenBar directly over
-USB, needs no BenQ software, makes no network connections and collects no data.
+<h1 align="center">iScreenBar Menu</h1>
 
-## Features
+<p align="center">
+  <b>Your BenQ iScreenBar, right in the Mac menu bar.</b><br>
+  Light, brightness and colour temperature in one click, and a lamp that sleeps and wakes with
+  your Studio Display.
+</p>
 
-- Power, brightness and colour temperature
-- The lamp's own auto light and presence detection (away time, sensitivity)
-- Video mode
-- **Sleep Sync on a Studio Display:** the lamp turns off when the displays sleep and back on when
-  they wake. Offered only when a Studio Display is connected; on an iMac it is not needed.
-- A menu bar symbol of the lamp whose light follows the brightness in five levels, or shows it off.
-  The icon appears while the lamp is plugged in and hides a few seconds after it is unplugged.
-- In English, German, French, Spanish and Portuguese, following the language set in macOS
+<p align="center">
+  <a href="https://github.com/jochenschoellig/iscreenbar-menu/releases/latest"><img src="https://img.shields.io/github/v/release/jochenschoellig/iscreenbar-menu?label=release&color=f5a623" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-26%2B-000000?logo=apple&logoColor=white" alt="macOS 26 or later">
+  <img src="https://img.shields.io/badge/Apple%20silicon-arm64-555555" alt="Apple silicon">
+  <img src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white" alt="Swift 6.2">
+  <img src="https://img.shields.io/badge/notarized-Developer%20ID-2ea44f" alt="Signed with Developer ID and notarized">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/jochenschoellig/iscreenbar-menu?color=blue" alt="MIT licence"></a>
+</p>
 
-Planned: saved scenes, Shortcuts actions, desktop widgets and Control Center controls.
+<br>
 
-Other features that depend on other devices, such as following a display's brightness or
-syncing with smart lights, are deliberately out of scope.
+<p align="center">
+  <a href="https://github.com/jochenschoellig/iscreenbar-menu/releases/latest">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/download-dark.png">
+      <img src="docs/images/download-light.png" width="283" alt="Download for macOS">
+    </picture>
+  </a>
+</p>
 
-### Known limitation
+<br>
 
-The lamp does not tell the computer when it is operated on the bar itself, and the app does not
-poll it. After you switch or turn the lamp by hand, the menu bar icon keeps its last state until
-the app next reads the lamp: when you open the menu, which always shows the lamp's real state,
-when the displays wake, or when the lamp is plugged in.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
+    <img src="docs/images/hero-light.png" width="880" alt="The app icon beside the menu: a switch for the light, sliders for brightness and colour temperature, and the modes auto light, video mode, Sleep Sync and presence detection">
+  </picture>
+</p>
 
-## Requirements
+## Why iScreenBar Menu
 
-- macOS 26 or later on a Mac with Apple silicon
-- BenQ iScreenBar connected over USB (USB VID 0x04A5, PID 0x2501). Other ScreenBar models
-  have not been tested.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🌙 Sleeps with your Studio Display</b><br><br>
+      A Studio Display keeps its USB ports powered while it sleeps, so a lamp plugged into it
+      stays on when you walk away. With <b>Sleep Sync</b> the lamp turns off when your displays
+      go to sleep and back on when they wake. The option appears only when a Studio Display is
+      connected; an iMac does not need it.<br><br>
+    </td>
+    <td width="50%" valign="top">
+      <b>👻 There when the lamp is</b><br><br>
+      The icon appears when you plug the lamp in and disappears a few seconds after you unplug
+      it. Take your MacBook from the desk and the menu bar stays clean; come back and the lamp is
+      one click away again.<br><br>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🎛️ Feels like part of macOS</b><br><br>
+      The menu is built like the system's own menu bar menus, such as Wi-Fi, Battery or Keyboard
+      Brightness: a switch, two sliders and the lamp's modes, in light and dark mode. The menu
+      bar symbol shows the brightness in five levels.<br><br>
+    </td>
+    <td width="50%" valign="top">
+      <b>🔒 Private and lightweight</b><br><br>
+      No BenQ software, no account, no network connections, no analytics. The app talks to the
+      lamp directly over USB and does nothing in the background while you do not use it.<br><br>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🌍 Speaks your language</b><br><br>
+      English, German, French, Spanish and Portuguese, following the language you set in macOS.<br><br>
+    </td>
+    <td width="50%" valign="top">
+      <b>🚀 Starts with your Mac</b><br><br>
+      The app adds itself to the login items once and then waits quietly for the lamp. Remove it
+      in System Settings, and it stays removed.<br><br>
+    </td>
+  </tr>
+</table>
+
+## Everything the lamp can do
+
+<table>
+  <tr>
+    <td align="center">💡</td>
+    <td><b>Light</b></td>
+    <td>On and off with one switch</td>
+  </tr>
+  <tr>
+    <td align="center">☀️</td>
+    <td><b>Brightness</b></td>
+    <td>A slider, with the menu bar symbol following in five levels</td>
+  </tr>
+  <tr>
+    <td align="center">🌡️</td>
+    <td><b>Colour&nbsp;temperature</b></td>
+    <td>A slider from warm to cool white</td>
+  </tr>
+  <tr>
+    <td align="center">🅰️</td>
+    <td><b>Auto&nbsp;light</b></td>
+    <td>The lamp's own ambient light sensor sets the brightness; the slider follows</td>
+  </tr>
+  <tr>
+    <td align="center">🎥</td>
+    <td><b>Video&nbsp;mode</b></td>
+    <td>The lamp's light for video calls</td>
+  </tr>
+  <tr>
+    <td align="center">🙋</td>
+    <td><b>Presence&nbsp;detection</b></td>
+    <td>Turns the light off when nobody is at the desk and back on when someone is, with away time and sensitivity</td>
+  </tr>
+  <tr>
+    <td align="center">🌙</td>
+    <td><b>Sleep&nbsp;Sync</b></td>
+    <td>Off and on with your Studio Display</td>
+  </tr>
+</table>
+
+### The menu bar symbol
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/symbol-levels-dark.png">
+    <img src="docs/images/symbol-levels-light.png" width="455" alt="The menu bar symbol in six states: the lamp without light, then five levels of light, from a row of dots to long rays">
+  </picture>
+</p>
+
+The app's own symbol, drawn after the rules of Apple's SF Symbols: the lamp, with its light in
+five levels from 1–20 % to 81–100 % brightness, or no light while the lamp is off. While no lamp
+is connected, for example right after unplugging, the symbol is dimmed, as macOS shows
+unavailable menu bar items.
+
+> [!NOTE]
+> The lamp does not tell the computer when it is operated on the bar itself, and the app does not
+> poll it. After you switch or turn the lamp by hand, the menu bar symbol keeps its last state
+> until the app next reads the lamp: when you open the menu, which always shows the lamp's real
+> state, when the displays wake, or when the lamp is plugged in.
+
+## Coming next
+
+- [ ] **Widgets** for the desktop and Notification Centre
+- [ ] **Controls** for Control Center and the menu bar, and **Shortcuts actions**
+- [ ] **Scenes**: save and recall your favourite light settings
+- [ ] **Camera Sync**: video mode turns on while a camera is in use and off again afterwards
+- [ ] **True Tone Sync**: the lamp's colour temperature follows your display's True Tone
+
+Ideas and wishes are welcome as [issues](https://github.com/jochenschoellig/iscreenbar-menu/issues).
 
 ## Install
 
 1. Download `iScreenBar-Menu-<version>.zip` from the
-   [latest release](https://github.com/jochenschoellig/iscreenbar-menu/releases/latest). The app
-   is signed with Developer ID and notarized by Apple.
+   [latest release](https://github.com/jochenschoellig/iscreenbar-menu/releases/latest).
 2. Open the ZIP and move **iScreenBar Menu** to the Applications folder.
 3. Open it. Its icon appears in the menu bar while the lamp is connected over USB.
+
+> [!TIP]
+> The app is signed with Developer ID and notarized by Apple, so macOS opens it after a single
+> confirmation, without warnings.
+
+<details>
+<summary><b>Requirements</b></summary>
+
+- macOS 26 or later on a Mac with Apple silicon
+- BenQ iScreenBar connected over USB (USB VID 0x04A5, PID 0x2501). Other ScreenBar models have
+  not been tested.
+
+</details>
+
+<details>
+<summary><b>Login item and uninstalling</b></summary>
 
 On its first launch the app adds itself to the login items, so that it starts hidden at login and
 waits for the lamp; it does not poll. You can remove it in System Settings › General › Login
@@ -56,7 +186,21 @@ Items & Extensions; it does not add itself again.
 To uninstall, quit the app from its menu, move it from the Applications folder to the Trash and,
 if you like, remove its settings with `defaults delete io.github.jochenschoellig.iscreenbar-menu`.
 
+</details>
+
+<details>
+<summary><b>Privacy</b></summary>
+
+The app makes no network connections, collects no data and has no analytics. It talks only to
+the iScreenBar's USB device (VID 0x04A5, PID 0x2501) and, for Sleep Sync, listens for the system's
+display sleep and wake notifications. Its only settings are stored in its own preferences.
+
+</details>
+
 ## Development
+
+<details>
+<summary><b>Build, test and run without a lamp</b></summary>
 
 Requires Xcode 26 or later (Swift 6.2).
 
@@ -72,10 +216,6 @@ swift test
 ./scripts/install-app.sh   # build, install in /Applications and open
 ```
 
-Without a lamp, the menu bar icon is shown dimmed for three seconds after the lamp is unplugged
-or the app is opened from Finder or Spotlight, and stays while its menu is open. The menu looks
-like the system's own menu bar menus, such as Wi-Fi or Battery.
-
 To work on the menu without a lamp, run `scripts/run-demo.sh`. It shows the same menu with a
 simulated lamp and a window that plugs the simulated lamp in and out; add
 `-DemoAppearance dark` or `-AppleLanguages '(de)'` to see another appearance or language.
@@ -87,6 +227,8 @@ notarized release; see the script for what it needs.
 USB report format, is in `Sources/iScreenBarKit/iScreenBarKit.docc` and in the source comments;
 in Xcode, choose Product › Build Documentation. See [AGENTS.md](AGENTS.md) for the project's rules.
 
+</details>
+
 ## Acknowledgements
 
 The USB protocol of the iScreenBar was worked out in two earlier open-source projects. This app
@@ -97,7 +239,7 @@ is a new implementation, but it builds on their work:
 - [alexcding/iScreenBar-StudioDisplay-Sync](https://github.com/alexcding/iScreenBar-StudioDisplay-Sync),
   a fork with a redesigned native menu and localization
 
-Both are published under the MIT licence; the notice is included in [LICENSE](LICENSE).
+Both are published under the MIT licence; their notice is included in [NOTICE.md](NOTICE.md).
 
 ## Licence and trademarks
 
