@@ -79,6 +79,9 @@ talks to the lamp.
 - Every public symbol of `iScreenBarKit` has a documentation comment.
 - **No polling.** The app reacts to events (menu opened, command sent, display wake, display
   configuration change, lamp plugged in or out over USB, app opened by the user). A short, bounded series of status requests after an event is fine.
+  The lamp sends no report when it is operated on the bar itself (checked with a listener on its
+  only HID interface, December 2026), so such changes show up at the next event; this is
+  documented as a known limitation in README and changelog.
 - Run `./scripts/check.sh` before declaring work done; report failures with their output.
 - BenQ and Apple names only to describe compatibility (see `NOTICE.md`); no BenQ artwork or logos.
 - No SF Symbols in the app icon or other artwork that identifies the app: the SF Symbols licence

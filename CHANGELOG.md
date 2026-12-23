@@ -25,5 +25,10 @@ The first release.
 - English, German, French, Spanish and Portuguese.
 - Signed with Developer ID and notarized by Apple.
 
+### Known limitations
+
+- Changes made on the lamp itself reach the app only when it next reads the lamp (opening the
+  menu, display wake, plugging in): the lamp does not report them, and the app does not poll.
+
 [Unreleased]: https://github.com/jochenschoellig/iscreenbar-menu/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/jochenschoellig/iscreenbar-menu/releases/tag/v0.1.0
