@@ -22,9 +22,18 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/jochenschoellig/iscreenbar-menu?color=blue" alt="MIT licence"></a>
 </p>
 
+<br>
+
 <p align="center">
-  <a href="https://github.com/jochenschoellig/iscreenbar-menu/releases/latest"><b>⬇️ Download the latest release</b></a>
+  <a href="https://github.com/jochenschoellig/iscreenbar-menu/releases/latest">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/download-dark.png">
+      <img src="docs/images/download-light.png" width="283" alt="Download for macOS">
+    </picture>
+  </a>
 </p>
+
+<br>
 
 <p align="center">
   <picture>
