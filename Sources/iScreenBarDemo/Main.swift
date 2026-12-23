@@ -40,7 +40,7 @@ final class Demo: NSObject, NSWindowDelegate {
         // The menu opens after the button's click is handled: while a menu is open, SwiftUI updates
         // nothing else, so opening it from inside the button's action would freeze its rows.
         // The menu opens left of the window, so that it covers none of the window's controls.
-        let controls = DemoControls(host: host) {
+        let showMenu = {
             let location = menu.window.map {
                 NSPoint(x: $0.frame.minX - 48 - menu.menu.size.width, y: $0.frame.maxY)
             } ?? NSEvent.mouseLocation
@@ -49,6 +49,7 @@ final class Demo: NSObject, NSWindowDelegate {
             // the status reads that keep the open menu current.
             RunLoop.main.perform { MainActor.assumeIsolated { _ = menu.menu.popUp(positioning: nil, at: location, in: nil) } }
         }
+        let controls = DemoControls(host: host, showMenu: showMenu)
         window = NSWindow(contentViewController: NSHostingController(rootView: controls))
         window.title = "iScreenBar Demo"
         window.styleMask = [.titled, .closable, .miniaturizable]
@@ -60,6 +61,10 @@ final class Demo: NSObject, NSWindowDelegate {
         window.makeKeyAndOrderFront(nil)
         NSApp.activate()
         updateIcon()
+        // "-DemoShowMenu YES" opens the menu a moment after launch, for screenshots without clicks.
+        if UserDefaults.standard.bool(forKey: "DemoShowMenu") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { MainActor.assumeIsolated { showMenu() } }
+        }
     }
 
     /// The window is the demo's only way back in, so closing it ends the demo.
