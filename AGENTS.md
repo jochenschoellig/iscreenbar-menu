@@ -11,9 +11,14 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
   Display the lamp's USB port stays powered while the display sleeps (observed by the
   maintainer), so the app turns the lamp off with the displays and back on at wake. It is
   offered only when a Studio Display is connected, never on an iMac, and uses public APIs only.
+- Planned with the maintainer's consent, not built yet (listed in the README under “Coming next”):
+  widgets, controls and Shortcuts actions, scenes, **Camera Sync** (video mode while a camera is in
+  use, from public CoreMediaIO events) and **True Tone Sync** (the lamp's colour temperature
+  following the display's True Tone, with public API only). Each still needs its own design and the
+  maintainer's go-ahead before it is built.
 - Out of scope, also not as a hidden or debug option: network access of any kind (including smart
-  lights), any other integration with displays or other devices (display brightness, True Tone,
-  ambient light sensors), private Apple frameworks or undocumented API, analytics, telemetry.
+  lights), any other integration with displays or other devices (display brightness, ambient light
+  sensors), private Apple frameworks or undocumented API, analytics, telemetry.
   Proposing a feature outside this list needs the maintainer's consent first.
 - Talk only to the USB device with VID `0x04A5` / PID `0x2501`.
 
