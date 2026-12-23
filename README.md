@@ -137,6 +137,16 @@
   </tr>
 </table>
 
+### In Control Center
+
+Add **iScreenBar** in Control Center (Edit Controls) or drag it to the menu bar. One click turns
+the light on or off; the tile shows the brightness with the active mode or the colour
+temperature, and its symbol takes the colour of the light, from amber to cool blue.
+
+<p align="center">
+  <img src="docs/images/control-center.png" width="588" alt="The iScreenBar switch in Control Center in five states: 51 %, 2700 K with an amber symbol; 73 %, 6500 K with a blue symbol; off; 73 %, Auto; 24 %, Video">
+</p>
+
 ### The menu bar symbol
 
 <p align="center">
