@@ -281,6 +281,7 @@ struct LampSettingsTests {
     @Test func defaultValues() {
         let settings = LampSettings(defaults: defaults)
         #expect(settings.isSleepSyncEnabled)
+        #expect(!settings.isCameraSyncEnabled)
         #expect(settings.presenceAwayMinutes == 3)
         #expect(settings.presenceSensitivity == .high)
         #expect(!settings.hasAddedLoginItem)
@@ -289,11 +290,13 @@ struct LampSettingsTests {
     @Test func storesValues() {
         let settings = LampSettings(defaults: defaults)
         settings.isSleepSyncEnabled = false
+        settings.isCameraSyncEnabled = true
         settings.presenceAwayMinutes = 10
         settings.presenceSensitivity = .medium
         settings.hasAddedLoginItem = true
         let reloaded = LampSettings(defaults: defaults)
         #expect(!reloaded.isSleepSyncEnabled)
+        #expect(reloaded.isCameraSyncEnabled)
         #expect(reloaded.presenceAwayMinutes == 10)
         #expect(reloaded.presenceSensitivity == .medium)
         #expect(reloaded.hasAddedLoginItem)

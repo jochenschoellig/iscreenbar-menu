@@ -12,6 +12,8 @@ public protocol LampMenuHost: AnyObject {
     /// Whether a Studio Display is connected; Sleep Sync is offered only then.
     var isStudioDisplayConnected: Bool { get }
     var isSleepSyncEnabled: Bool { get set }
+    /// Whether a camera in use puts the lamp into video mode.
+    var isCameraSyncEnabled: Bool { get set }
 }
 
 /// The menu of the menu bar icon: a standard menu laid out like Apple's own menu bar menus.
@@ -95,8 +97,16 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             add(row(highlights: true) {
                 let isOn = lamp.status?.isVideoModeOn ?? false
                 ToggleDiscRow(symbol: "video.fill", title: localized("Video Mode"), isOn: isOn) { lamp.setVideoMode(on: !isOn) }
-            })
+            }),
+            add(.separator()),
+            add(label(localized("Settings"), style: .sectionHeader))
         ]
+        connectedItems.append(add(row(highlights: true) {
+            ToggleDiscRow(symbol: "web.camera.fill", title: localized("Camera Sync"), isOn: controller.isCameraSyncEnabled,
+                          help: localized("Turns video mode on while a camera is in use and the light is on, and off afterwards.")) {
+                controller.isCameraSyncEnabled.toggle()
+            }
+        }))
         sleepSyncItem = add(row(highlights: true) {
             ToggleDiscRow(symbol: "moon.zzz.fill", title: localized("Sleep Sync"), isOn: controller.isSleepSyncEnabled,
                           help: localized("Turns the lamp off when the displays sleep. The Studio Display keeps it powered otherwise.")) {

@@ -11,9 +11,13 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
   Display the lamp's USB port stays powered while the display sleeps (observed by the
   maintainer), so the app turns the lamp off with the displays and back on at wake. It is
   offered only when a Studio Display is connected, never on an iMac, and uses public APIs only.
+- Agreed with the maintainer: **Camera Sync**. While any camera is in use (public CoreMediaIO
+  property `kCMIODevicePropertyDeviceIsRunningSomewhere`, event-driven, no camera access, never a
+  picture) and the light is on, the app turns video mode on; one second after the last camera
+  stops, it turns video mode off, however it was turned on. A lamp that is off is left alone, also
+  when the call ends. Off by default.
 - Planned with the maintainer's consent, not built yet (listed in the README under “Coming next”):
-  widgets, controls and Shortcuts actions, scenes, **Camera Sync** (video mode while a camera is in
-  use, from public CoreMediaIO events) and **True Tone Sync** (the lamp's colour temperature
+  widgets, controls and Shortcuts actions, scenes, **True Tone Sync** (the lamp's colour temperature
   following the display's True Tone, with public API only) and **automatic updates** (a check for
   new releases on GitHub that can be turned off). Automatic updates are the only planned exception
   to “no network access”: before they are built, this rule, the README's privacy section and the
@@ -35,6 +39,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `Sources/iScreenBarKit/LampDevice.swift` | Public connection: send with one retry after reconnecting, status callbacks (main actor) |
 | `Sources/iScreenBarKit/iScreenBarKit.docc` | DocC overview: usage, lamp behaviour, origin of the protocol |
 | `Sources/StudioDisplaySupport` | Studio Display detection (public CoreGraphics/AppKit) and `SleepSync`, event-driven through workspace notifications |
+| `Sources/CameraSupport` | `CameraActivity` (whether any camera is in use, from CoreMediaIO property listeners) and `CameraSync` (video mode while a camera is in use) |
 | `Sources/LampControl` | App logic: `LampModel` (state and actions the menu uses, no polling), `LampSettings` (all `UserDefaults` keys) |
 | `iScreenBar.xcodeproj` | The app target "iScreenBar" (and later its extensions); uses the libraries of `Package.swift` as a local package. Files in `App/iScreenBar` join the target by themselves |
 | `App/iScreenBar` | The menu bar app: `AppController` wires lamp, model, Sleep Sync and the login item to events; `StatusItemController` owns the menu bar icon and its menu |
@@ -55,6 +60,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `scripts/run-demo.sh` | Builds and runs the demo; its window can open the menu when a full menu bar hides the icon. Arguments go to the demo: `-DemoAppearance light` or `dark` and `-AppleLanguages '(fr)'` show the menu in that appearance and language without changing the system's |
 | `Tests/iScreenBarKitTests` | Swift Testing: exact bytes of every command, status decoding, `LampDevice` against a fake connection |
 | `Tests/StudioDisplaySupportTests` | Detection rules and `SleepSync` against a fake lamp and a private notification center |
+| `Tests/CameraSupportTests` | `CameraSync` against a fake lamp and a fake camera |
 | `Tests/LampControlTests` | `LampModel` against a fake device, `LampSettings` against a private defaults suite |
 | `Tests/LampMenuUITests` | Every language has every text, with the same placeholders |
 | `scripts/changelog-section.py` | Prints one version's section of `CHANGELOG.md`, for the notes of a GitHub release |
