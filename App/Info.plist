@@ -34,5 +34,7 @@
     <true/>
     <key>NSHumanReadableCopyright</key>
     <string>Copyright © 2026 Jochen Schöllig. MIT licence.</string>
+	<key>IScreenBarAppGroup</key>
+	<string>$(TeamIdentifierPrefix)io.github.jochenschoellig.iscreenbar-menu</string>
 </dict>
 </plist>
