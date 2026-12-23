@@ -52,6 +52,11 @@ final class AppController: LampMenuHost {
         updateSleepSync()
         addLoginItemOnce()
         lamp.onConnectionChange = { [iconVisibility] in iconVisibility.lampConnectionChanged($0) }
+        // A lamp that is already plugged in never reports a connection change, so read its status
+        // now; otherwise the icon shows the light off until the menu is opened.
+        if device.isConnected {
+            Task { [lamp] in await lamp.refreshUntilAnswered(at: LampModel.launchRefreshTimes) }
+        }
 
         let workspace = NSWorkspace.shared.notificationCenter
         observers.append(workspace.addObserver(forName: NSWorkspace.screensDidWakeNotification,

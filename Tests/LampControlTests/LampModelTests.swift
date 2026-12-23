@@ -243,6 +243,27 @@ struct LampModelTests {
         #expect(model.status?.brightness == 12)
     }
 
+    @Test func atLaunchTheStatusIsAskedAtOnceThenUntilTheLampAnswers() async {
+        let device = FakeDevice(status: nil)
+        let waits = Recorder()
+        let model = makeModel(device, waits: waits)
+        device.replies = [lampStatus(on: true, brightness: 55)]
+        await model.refreshUntilAnswered(at: LampModel.launchRefreshTimes)
+        #expect(device.fetchCount == 1)
+        #expect(waits.durations.isEmpty)
+        #expect(model.status?.isOn == true)
+        #expect(model.brightness == 55)
+
+        let retried = FakeDevice(status: nil)
+        let retriedWaits = Recorder()
+        let retriedModel = makeModel(retried, waits: retriedWaits)
+        retried.replies = [nil, lampStatus(on: true)]
+        await retriedModel.refreshUntilAnswered(at: LampModel.launchRefreshTimes)
+        #expect(retried.fetchCount == 2)
+        #expect(retriedWaits.durations == [.seconds(1)])
+        #expect(retriedModel.status?.isOn == true)
+    }
+
     @Test func afterWakeItGivesUpAfterTheLastAttempt() async {
         let device = FakeDevice(status: lampStatus())
         let model = makeModel(device)

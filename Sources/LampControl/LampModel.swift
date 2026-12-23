@@ -25,6 +25,9 @@ public final class LampModel {
     public static let statusTimeout: Duration = .milliseconds(500)
     /// When ``refreshUntilAnswered()`` asks for the status, counted from its start.
     public static let wakeRefreshTimes: [Duration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)]
+    /// When ``refreshUntilAnswered(at:)`` asks for the status when the app starts with the lamp
+    /// connected: at once, then as after a wake, because nothing else reads it before the menu opens.
+    public static let launchRefreshTimes: [Duration] = [.zero] + wakeRefreshTimes
     /// When the status is read after auto light is turned on, counted from the command, so that the
     /// slider follows the brightness the lamp chooses.
     public static let autoLightRefreshTimes: [Duration] = [.milliseconds(500), .seconds(1), .seconds(2), .seconds(4)]
@@ -99,12 +102,12 @@ public final class LampModel {
         isConnected = device.isConnected
     }
 
-    /// Asks for the status at ``wakeRefreshTimes`` until the lamp answers. Use after the displays
-    /// woke or the lamp was plugged in.
-    public func refreshUntilAnswered() async {
+    /// Asks for the status at `times` until the lamp answers. Use after the displays woke or the
+    /// lamp was plugged in (``wakeRefreshTimes``), and when the app starts (``launchRefreshTimes``).
+    public func refreshUntilAnswered(at times: [Duration] = wakeRefreshTimes) async {
         var elapsed = Duration.zero
-        for time in Self.wakeRefreshTimes {
-            await wait(time - elapsed)
+        for time in times {
+            if time > elapsed { await wait(time - elapsed) }
             elapsed = time
             if let status = await device.fetchStatus(timeout: Self.statusTimeout) {
                 apply(status)
