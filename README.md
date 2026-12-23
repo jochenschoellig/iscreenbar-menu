@@ -1,6 +1,17 @@
-# iScreenBar Menu
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-dark.png">
+    <img src="docs/images/icon-light.png" width="128" alt="The app icon: the lamp seen from the front, its light falling below it">
+  </picture>
+</p>
 
-Control a BenQ iScreenBar monitor light from the macOS menu bar.
+<h1 align="center">iScreenBar Menu</h1>
+
+<p align="center">
+  Control a BenQ iScreenBar monitor light from the macOS menu bar.<br>
+  <a href="https://github.com/jochenschoellig/iscreenbar-menu/releases/latest"><b>Download the latest release</b></a>
+  · macOS 26 or later · Apple silicon · Free and open source
+</p>
 
 <p align="center">
   <picture>
@@ -10,7 +21,8 @@ Control a BenQ iScreenBar monitor light from the macOS menu bar.
 </p>
 
 iScreenBar Menu does one thing: it controls the lamp. It talks to the iScreenBar directly over
-USB, needs no BenQ software, makes no network connections and collects no data.
+USB, needs no BenQ software, makes no network connections and collects no data. Its menu looks
+and behaves like the system's own menu bar menus, such as Wi-Fi or Battery.
 
 ## Features
 
@@ -19,14 +31,28 @@ USB, needs no BenQ software, makes no network connections and collects no data.
 - Video mode
 - **Sleep Sync on a Studio Display:** the lamp turns off when the displays sleep and back on when
   they wake. Offered only when a Studio Display is connected; on an iMac it is not needed.
-- A menu bar symbol of the lamp whose light follows the brightness in five levels, or shows it off.
-  The icon appears while the lamp is plugged in and hides a few seconds after it is unplugged.
+- A menu bar symbol of the lamp whose light follows the brightness, see below
 - In English, German, French, Spanish and Portuguese, following the language set in macOS
 
 Planned: saved scenes, Shortcuts actions, desktop widgets and Control Center controls.
 
 Other features that depend on other devices, such as following a display's brightness or
 syncing with smart lights, are deliberately out of scope.
+
+### The menu bar symbol
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/symbol-levels-dark.png">
+    <img src="docs/images/symbol-levels-light.png" width="455" alt="The menu bar symbol in six states: the lamp without light, then five levels of light, from a row of dots to long rays">
+  </picture>
+</p>
+
+The symbol shows the lamp, with its light in five levels: off, then 1–20 %, 21–40 %, 41–60 %,
+61–80 % and 81–100 % brightness. It is drawn after the rules of Apple's SF Symbols, but is the
+app's own. It appears while the lamp is plugged in and hides a few seconds after it is unplugged;
+while it is shown without a lamp, for example right after unplugging or when you open the app from
+Finder or Spotlight, it is dimmed, as macOS shows unavailable menu bar items.
 
 ### Known limitation
 
@@ -53,8 +79,16 @@ On its first launch the app adds itself to the login items, so that it starts hi
 waits for the lamp; it does not poll. You can remove it in System Settings › General › Login
 Items & Extensions; it does not add itself again.
 
-To uninstall, quit the app from its menu, move it from the Applications folder to the Trash and,
-if you like, remove its settings with `defaults delete io.github.jochenschoellig.iscreenbar-menu`.
+### Uninstall
+
+Quit the app from its menu, move it from the Applications folder to the Trash and, if you like,
+remove its settings with `defaults delete io.github.jochenschoellig.iscreenbar-menu`.
+
+## Privacy
+
+The app makes no network connections, collects no data and has no analytics. It talks only to
+the iScreenBar's USB device (VID 0x04A5, PID 0x2501) and, for Sleep Sync, listens for the system's
+display sleep and wake notifications. Its only settings are stored in its own preferences.
 
 ## Development
 
@@ -71,10 +105,6 @@ swift test
 ./scripts/check.sh   # warning-free build of package and app, tests, secret and language scan
 ./scripts/install-app.sh   # build, install in /Applications and open
 ```
-
-Without a lamp, the menu bar icon is shown dimmed for three seconds after the lamp is unplugged
-or the app is opened from Finder or Spotlight, and stays while its menu is open. The menu looks
-like the system's own menu bar menus, such as Wi-Fi or Battery.
 
 To work on the menu without a lamp, run `scripts/run-demo.sh`. It shows the same menu with a
 simulated lamp and a window that plugs the simulated lamp in and out; add
