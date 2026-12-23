@@ -59,11 +59,19 @@ public enum MenuBarIcon {
     public static func image(for state: State, symbolBundle: Bundle = .main) -> NSImage {
         let level = min(max(state.level ?? 1, 1), levelSteps.count)
         let symbolName = state.level == nil ? "iscreenbar.off" : "iscreenbar.level.\(level)"
-        if let symbol = NSImage(symbolName: symbolName, bundle: symbolBundle, variableValue: 1)?
-            .withSymbolConfiguration(symbolConfiguration) {
-            symbol.isTemplate = true
-            symbol.accessibilityDescription = description(for: state)
-            return symbol
+        if let symbol = symbolImage(symbolName, bundle: symbolBundle),
+           let frame = symbolImage("iscreenbar.level.5", bundle: symbolBundle)?.size {
+            // Every state in the frame of the tallest one, the lamp at its top: the menu bar shows
+            // the flat off symbol (5 pt high) squashed to a thin line without its mount (observed on
+            // macOS 27), and the lamp would also move between states.
+            let framed = NSImage(size: frame, flipped: true) { _ in
+                symbol.draw(in: NSRect(x: ((frame.width - symbol.size.width) / 2).rounded(), y: 0,
+                                       width: symbol.size.width, height: symbol.size.height))
+                return true
+            }
+            framed.isTemplate = true
+            framed.accessibilityDescription = description(for: state)
+            return framed
         }
         let name = state.level == nil ? "off" : "level\(level)"
         guard let url = Bundle.module.url(forResource: "MenuBarIcon-\(name)", withExtension: "svg"),
@@ -72,6 +80,10 @@ public enum MenuBarIcon {
         image.isTemplate = true
         image.accessibilityDescription = description(for: state)
         return image
+    }
+
+    private static func symbolImage(_ name: String, bundle: Bundle) -> NSImage? {
+        NSImage(symbolName: name, bundle: bundle, variableValue: 1)?.withSymbolConfiguration(symbolConfiguration)
     }
 
     /// Whether the icon is shown dimmed, as macOS shows unavailable menu bar items.

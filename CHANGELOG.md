@@ -6,6 +6,11 @@ All notable changes to iScreenBar Menu are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- With the light off, the menu bar showed a thin line without the lamp's mount: every state is
+  now drawn in the frame of the tallest one, with the lamp at the same place.
+
 ### Changed
 
 - The menu bar symbol has the size macOS itself gives a symbol in the menu bar: it is drawn
