@@ -6,6 +6,13 @@ All notable changes to iScreenBar Menu are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Control Center: a switch for the light, also for the menu bar, showing the brightness and the
+  active mode or the colour temperature ("33 %, Auto", "100 %, Video", "50 %, 3000 K"), with the
+  lamp symbol in five levels in the colour of the light, in all five languages. The app keeps
+  the lamp's state for it in a container shared only with its own extension.
+
 ### Changed
 
 - The menu bar symbol is larger: its bar is as wide as the Wi-Fi symbol. It stays at the same

@@ -1,0 +1,8 @@
+/* The Control Center control. Keys are the English text. */
+"Not Connected" = "Not Connected";
+"Off" = "Off";
+"Video" = "Video";
+"Auto" = "Auto";
+"Turns the light on or off and shows its brightness." = "Turns the light on or off and shows its brightness.";
+"Turn the Light On or Off" = "Turn the Light On or Off";
+"Light On" = "Light On";

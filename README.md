@@ -85,6 +85,15 @@
       English, German, French, Spanish and Portuguese, following the language you set in macOS.<br><br>
     </td>
   </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <b>🎚️ Right in Control Center</b><br><br>
+      Add <b>iScreenBar</b> to Control Center or drag it to the menu bar: one click turns the light
+      on or off. The tile shows the brightness with the active mode or the colour temperature, and
+      its symbol takes the colour of the light, from warm amber to cool blue.<br><br>
+      <img src="docs/images/control-center.png" width="100%" alt="The iScreenBar switch in Control Center in five states, from off over dim and warm to bright and cool: Off; 24 %, Video and 24 %, Auto with an amber symbol; 50 %, 5000 K with a yellow symbol; 100 %, 6500 K with a blue symbol"><br><br>
+    </td>
+  </tr>
 </table>
 
 ## Everything the lamp can do
@@ -130,6 +139,11 @@
     <td><b>Sleep&nbsp;Sync</b></td>
     <td>Off and on with your Studio Display</td>
   </tr>
+  <tr>
+    <td align="center">🎚️</td>
+    <td><b>Control&nbsp;Center</b></td>
+    <td>A switch for the light in Control Center or the menu bar, showing the brightness and the mode or colour temperature, its symbol in the colour of the light</td>
+  </tr>
 </table>
 
 ### The menu bar symbol
@@ -155,7 +169,7 @@ unavailable menu bar items.
 ## Coming next
 
 - [ ] **Widgets** for the desktop and Notification Centre
-- [ ] **Controls** for Control Center and the menu bar, and **Shortcuts actions**
+- [ ] **Shortcuts actions**
 - [ ] **Automatic updates**: the app checks for new releases on GitHub and installs them; the
   check can be turned off, and until then the app makes no network connections at all
 
@@ -189,7 +203,9 @@ waits for the lamp; it does not poll. You can remove it in System Settings › G
 Items & Extensions; it does not add itself again.
 
 To uninstall, quit the app from its menu, move it from the Applications folder to the Trash and,
-if you like, remove its settings with `defaults delete io.github.jochenschoellig.iscreenbar-menu`.
+if you like, remove its settings with `defaults delete io.github.jochenschoellig.iscreenbar-menu`
+and the folder ending in `io.github.jochenschoellig.iscreenbar-menu` in `~/Library/Group Containers`,
+which holds the lamp's state for the Control Center switch.
 
 </details>
 
@@ -200,6 +216,9 @@ The app makes no network connections, collects no data and has no analytics. It 
 the iScreenBar's USB device (VID 0x04A5, PID 0x2501). For Sleep Sync it listens for the system's
 display sleep and wake notifications; for Camera Sync, macOS tells it whether any camera is
 running (CoreMediaIO), never what the camera sees, so it needs no camera access. Its only settings are stored in its own preferences.
+For the Control Center switch, the app keeps the lamp's state (connected, on, brightness, colour
+temperature, modes) in a container it shares only with its own extension, and the extension asks
+the app to switch the light; the extension cannot reach the lamp itself.
 
 </details>
 
@@ -213,7 +232,8 @@ Requires Xcode 26 or later (Swift 6.2).
 The libraries and their tests are a Swift package (`Package.swift`); the app is the target
 **iScreenBar** in `iScreenBar.xcodeproj`, which uses the package. To sign with your own team,
 copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and enter your team ID; the
-scripts below sign ad hoc and need no team.
+scripts below sign ad hoc and need no team. An ad hoc build has no app group, so its Control
+Center switch shows the lamp as not connected; the switch needs a build signed with a team.
 
 ```bash
 swift build

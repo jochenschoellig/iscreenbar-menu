@@ -48,6 +48,7 @@ final class AppController: LampMenuHost {
     @ObservationIgnored private let settings: LampSettings
     @ObservationIgnored private let sleepSync: SleepSync
     @ObservationIgnored private let cameraSync: CameraSync
+    @ObservationIgnored private var controlCenterBridge: ControlCenterBridge?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
 
     init() {
@@ -65,6 +66,7 @@ final class AppController: LampMenuHost {
         updateSleepSync()
         addLoginItemOnce()
         lamp.onConnectionChange = { [iconVisibility] in iconVisibility.lampConnectionChanged($0) }
+        controlCenterBridge = ControlCenterBridge(lamp: lamp)
         // A lamp that is already plugged in never reports a connection change, so read its status
         // now; otherwise the icon shows the light off until the menu is opened.
         if device.isConnected {
