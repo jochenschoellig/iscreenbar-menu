@@ -6,8 +6,8 @@
 DEVELOPMENT_TEAM =
 
 // The version shown in Finder and on GitHub releases, and the build number.
-MARKETING_VERSION = 0.2.0
-CURRENT_PROJECT_VERSION = 2
+MARKETING_VERSION = 0.3.0
+CURRENT_PROJECT_VERSION = 3
 
 // Apple silicon only: Intel Macs get macOS 26 as their last version, and the app is tested on
 // Apple silicon only.

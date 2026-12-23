@@ -66,7 +66,9 @@ for (appearance, rendition) in [("light", "Default"), ("dark", "Dark")] {
   }
   // the app's symbol, selected because its menu is open
   let svg = NSImage(contentsOfFile: "Sources/LampMenuUI/Resources/MenuBarIcon-level3.svg")!
-  svg.size = NSSize(width: 95.74 * 0.16 * 2, height: 62.6 * 0.16 * 2)
+  // at 2x the size MenuBarIcon gives it: its bar as wide as the Wi-Fi symbol
+  let scale = 0.16 * 24 / 21 * 32 / 26 * 2
+  svg.size = NSSize(width: 95.74 * scale, height: 62.6 * scale)
   let lamp = NSImage(size: svg.size, flipped: false) { r in svg.draw(in: r); ink.set(); r.fill(using: .sourceAtop); return true }
   right -= 44 + lamp.size.width
   let pill = NSRect(x: right - 16, y: H - bar + 6, width: lamp.size.width + 32, height: bar - 12)

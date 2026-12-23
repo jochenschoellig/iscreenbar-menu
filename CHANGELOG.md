@@ -6,6 +6,8 @@ All notable changes to iScreenBar Menu are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
 ### Added
 
 - Control Center: a switch for the light, also for the menu bar, showing the brightness and the
@@ -58,6 +60,7 @@ The first release.
 - Changes made on the lamp itself reach the app only when it next reads the lamp (opening the
   menu, display wake, plugging in): the lamp does not report them, and the app does not poll.
 
-[Unreleased]: https://github.com/jochenschoellig/iscreenbar-menu/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/jochenschoellig/iscreenbar-menu/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/jochenschoellig/iscreenbar-menu/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jochenschoellig/iscreenbar-menu/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jochenschoellig/iscreenbar-menu/releases/tag/v0.1.0
