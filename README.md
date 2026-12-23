@@ -85,6 +85,15 @@
       English, German, French, Spanish and Portuguese, following the language you set in macOS.<br><br>
     </td>
   </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <b>🎚️ Right in Control Center</b><br><br>
+      Add <b>iScreenBar</b> to Control Center or drag it to the menu bar: one click turns the light
+      on or off. The tile shows the brightness with the active mode or the colour temperature, and
+      its symbol takes the colour of the light, from warm amber to cool blue.<br><br>
+      <img src="docs/images/control-center.png" width="100%" alt="The iScreenBar switch in Control Center in five states, from off over dim and warm to bright and cool: Off; 24 %, Video and 24 %, Auto with an amber symbol; 50 %, 5000 K with a yellow symbol; 100 %, 6500 K with a blue symbol"><br><br>
+    </td>
+  </tr>
 </table>
 
 ## Everything the lamp can do
@@ -136,16 +145,6 @@
     <td>A switch for the light in Control Center or the menu bar, showing the brightness and the mode or colour temperature, its symbol in the colour of the light</td>
   </tr>
 </table>
-
-### In Control Center
-
-Add **iScreenBar** in Control Center (Edit Controls) or drag it to the menu bar. One click turns
-the light on or off; the tile shows the brightness with the active mode or the colour
-temperature, and its symbol takes the colour of the light, from amber to cool blue.
-
-<p align="center">
-  <img src="docs/images/control-center.png" width="588" alt="The iScreenBar switch in Control Center in five states: 51 %, 2700 K with an amber symbol; 73 %, 6500 K with a blue symbol; off; 73 %, Auto; 24 %, Video">
-</p>
 
 ### The menu bar symbol
 
