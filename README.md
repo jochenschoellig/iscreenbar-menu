@@ -42,13 +42,13 @@
       A Studio Display keeps its USB ports powered while it sleeps, so a lamp plugged into it
       stays on when you walk away. With <b>Sleep Sync</b> the lamp turns off when your displays
       go to sleep and back on when they wake. The option appears only when a Studio Display is
-      connected; an iMac does not need it.
+      connected; an iMac does not need it.<br><br>
     </td>
     <td width="50%" valign="top">
       <b>👻 There when the lamp is</b><br><br>
       The icon appears when you plug the lamp in and disappears a few seconds after you unplug
       it. Take your MacBook from the desk and the menu bar stays clean; come back and the lamp is
-      one click away again.
+      one click away again.<br><br>
     </td>
   </tr>
   <tr>
@@ -56,23 +56,23 @@
       <b>🎛️ Feels like part of macOS</b><br><br>
       The menu is built like the system's own menu bar menus, such as Wi-Fi, Battery or Keyboard
       Brightness: a switch, two sliders and the lamp's modes, in light and dark mode. The menu
-      bar symbol shows the brightness in five levels.
+      bar symbol shows the brightness in five levels.<br><br>
     </td>
     <td width="50%" valign="top">
       <b>🔒 Private and lightweight</b><br><br>
       No BenQ software, no account, no network connections, no analytics. The app talks to the
-      lamp directly over USB and does nothing in the background while you do not use it.
+      lamp directly over USB and does nothing in the background while you do not use it.<br><br>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <b>🌍 Speaks your language</b><br><br>
-      English, German, French, Spanish and Portuguese, following the language you set in macOS.
+      English, German, French, Spanish and Portuguese, following the language you set in macOS.<br><br>
     </td>
     <td width="50%" valign="top">
       <b>🚀 Starts with your Mac</b><br><br>
       The app adds itself to the login items once and then waits quietly for the lamp. Remove it
-      in System Settings, and it stays removed.
+      in System Settings, and it stays removed.<br><br>
     </td>
   </tr>
 </table>
@@ -81,31 +81,38 @@
 
 <table>
   <tr>
-    <td>💡&nbsp;<b>Light</b></td>
+    <td align="center">💡</td>
+    <td><b>Light</b></td>
     <td>On and off with one switch</td>
   </tr>
   <tr>
-    <td>☀️&nbsp;<b>Brightness</b></td>
+    <td align="center">☀️</td>
+    <td><b>Brightness</b></td>
     <td>A slider, with the menu bar symbol following in five levels</td>
   </tr>
   <tr>
-    <td>🌡️&nbsp;<b>Colour&nbsp;temperature</b></td>
+    <td align="center">🌡️</td>
+    <td><b>Colour&nbsp;temperature</b></td>
     <td>A slider from warm to cool white</td>
   </tr>
   <tr>
-    <td>🅰️&nbsp;<b>Auto&nbsp;light</b></td>
+    <td align="center">🅰️</td>
+    <td><b>Auto&nbsp;light</b></td>
     <td>The lamp's own ambient light sensor sets the brightness; the slider follows</td>
   </tr>
   <tr>
-    <td>🎥&nbsp;<b>Video&nbsp;mode</b></td>
+    <td align="center">🎥</td>
+    <td><b>Video&nbsp;mode</b></td>
     <td>The lamp's light for video calls</td>
   </tr>
   <tr>
-    <td>🙋&nbsp;<b>Presence&nbsp;detection</b></td>
+    <td align="center">🙋</td>
+    <td><b>Presence&nbsp;detection</b></td>
     <td>Turns the light off when nobody is at the desk and back on when someone is, with away time and sensitivity</td>
   </tr>
   <tr>
-    <td>🌙&nbsp;<b>Sleep&nbsp;Sync</b></td>
+    <td align="center">🌙</td>
+    <td><b>Sleep&nbsp;Sync</b></td>
     <td>Off and on with your Studio Display</td>
   </tr>
 </table>
