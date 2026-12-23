@@ -26,10 +26,9 @@ struct MenuBarIconTests {
         #expect(image.accessibilityDescription == MenuBarIcon.description(for: state))
     }
 
-    @Test func withoutTheAppsCatalogTheSVGIsScaledToTheSymbolsWidth() {
-        // 24 px at 2× is the width macOS gives the symbol at 14 pt medium; the SVG's lamp spans
-        // 21 of its 95.74 × 0.16 pt at 2×, hence the factor.
-        #expect(abs(MenuBarIcon.size.width - 95.74 * 0.16 * 24 / 21) < 0.001)
+    @Test func everyStateHasTheSameFrame() {
+        let states: [MenuBarIcon.State] = [.notConnected, .off] + (1...5).map { .on(level: $0) }
+        #expect(Set(states.map { "\(MenuBarIcon.image(for: $0).size)" }).count == 1)
     }
 
     @Test func eachLevelHasItsOwnDrawing() {

@@ -3,7 +3,7 @@ import LampControl
 
 /// The menu bar icon: the iScreenBar seen from the front, its light falling below it, drawn after
 /// the rules of SF Symbols (`scripts/icon/make_symbol.py` writes the SVGs, and the same symbol as
-/// SF Symbol templates in the app's asset catalog). Five levels of light follow the brightness:
+/// SF Symbol templates for Control Center). Five levels of light follow the brightness:
 /// the rays get shorter and move up to the lamp, down to a row of dots. No light while the lamp
 /// is off, and the dark lamp dimmed while no lamp is connected, as macOS shows unavailable menu
 /// bar items. Template images, so macOS tints them for the menu bar.
@@ -22,17 +22,14 @@ public enum MenuBarIcon {
     /// The highest brightness, in percent, of each level: 1–20 % is level 1, 81–100 % level 5.
     public static let levelSteps = [20, 40, 60, 80, 100]
 
-    /// How the symbol is drawn in the menu bar: the size and weight at which macOS draws the same
-    /// symbol for a Control Center control placed in the menu bar. Measured on macOS 27 at 2×: the
-    /// control shows level 2 at 24 × 15 px and off at 24 × 5 px, as the symbol does at 14 pt medium.
-    static var symbolConfiguration: NSImage.SymbolConfiguration {
-        NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
-    }
-
-    /// The size of the SVG drawing, used where the symbol templates are not compiled in (the demo
-    /// and the tests build with SwiftPM): 95.74 × 62.6 units, scaled so that its lamp is as wide as
-    /// the symbol at ``symbolConfiguration`` (24 px at 2× for 21 px at 0.16 pt per unit).
-    static let size = NSSize(width: 95.74 * 0.16 * 24 / 21, height: 62.6 * 0.16 * 24 / 21)
+    /// The size of the SVG drawing in the menu bar: 95.74 × 62.6 units, scaled so that the bar is
+    /// 32 px wide at 2×, as wide as the Wi-Fi symbol (chosen by the maintainer from 24, 28, 32 and
+    /// 36 px shown in the menu bar). Every state has the same frame, so the bar stays in place.
+    /// Not the SF Symbol templates: macOS crops each to its own drawing and rounds it to whole
+    /// points, which moved the bar by half a pixel or more between states and squashed the flat
+    /// off symbol to a thin line (observed on macOS 27).
+    static let size = NSSize(width: 95.74 * scale, height: 62.6 * scale)
+    private static let scale = 0.16 * 24 / 21 * 32 / 26
 
     /// The state for a lamp as the model shows it. `brightness` is the slider's value, so the
     /// icon follows a slider while it is dragged.
@@ -53,18 +50,9 @@ public enum MenuBarIcon {
         state(isConnected: lamp.isConnected, isOn: lamp.status?.isOn, brightness: lamp.brightness)
     }
 
-    /// The icon for a state: the app's SF Symbol template (`iscreenbar.<state>` in its asset
-    /// catalog) at ``symbolConfiguration``, or the SVG of the same drawing where the app's catalog
-    /// is not available.
-    public static func image(for state: State, symbolBundle: Bundle = .main) -> NSImage {
+    /// The icon for a state, from the SVG of its drawing.
+    public static func image(for state: State) -> NSImage {
         let level = min(max(state.level ?? 1, 1), levelSteps.count)
-        let symbolName = state.level == nil ? "iscreenbar.off" : "iscreenbar.level.\(level)"
-        if let symbol = NSImage(symbolName: symbolName, bundle: symbolBundle, variableValue: 1)?
-            .withSymbolConfiguration(symbolConfiguration) {
-            symbol.isTemplate = true
-            symbol.accessibilityDescription = description(for: state)
-            return symbol
-        }
         let name = state.level == nil ? "off" : "level\(level)"
         guard let url = Bundle.module.url(forResource: "MenuBarIcon-\(name)", withExtension: "svg"),
               let image = NSImage(contentsOf: url) else { return NSImage() }
