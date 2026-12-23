@@ -39,16 +39,16 @@ final class ControlCenterBridge {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
         guard UserDefaults.standard.string(forKey: key) != build else { return }
         UserDefaults.standard.set(build, forKey: key)
-        guard let executable = Bundle.main.builtInPlugInsURL?
-            .appendingPathComponent("iScreenBar Controls.appex/Contents/MacOS/iScreenBar Controls")
-            .resolvingSymlinksInPath().path else { return }
-        for pid in Self.processes(withExecutable: executable) where pid != getpid() {
+        // By the end of the path only: after an update the old build's files are gone or in the
+        // Trash, and the system reports that place for the old process (observed on macOS 27).
+        let executable = "/iScreenBar Controls.appex/Contents/MacOS/iScreenBar Controls"
+        for pid in Self.processes(withExecutableEnding: executable) where pid != getpid() {
             kill(pid, SIGTERM)
         }
     }
 
-    /// The processes of this user that run the executable at `path`.
-    private static func processes(withExecutable path: String) -> [pid_t] {
+    /// The processes of this user whose executable path ends with `suffix`.
+    private static func processes(withExecutableEnding suffix: String) -> [pid_t] {
         let count = proc_listallpids(nil, 0)
         guard count > 0 else { return [] }
         var pids = [pid_t](repeating: 0, count: Int(count) * 2)
@@ -56,9 +56,13 @@ final class ControlCenterBridge {
         guard filled > 0 else { return [] }
         let buffer = UnsafeMutablePointer<CChar>.allocate(capacity: Int(MAXPATHLEN) * 4)
         defer { buffer.deallocate() }
+        var info = proc_bsdshortinfo()
+        let size = Int32(MemoryLayout<proc_bsdshortinfo>.size)
         return pids.prefix(Int(filled)).filter { pid in
-            pid > 0 && proc_pidpath(pid, buffer, UInt32(MAXPATHLEN) * 4) > 0
-                && String(cString: buffer) == path
+            pid > 0 && proc_pidinfo(pid, PROC_PIDT_SHORTBSDINFO, 0, &info, size) == size
+                && info.pbsi_uid == getuid()
+                && proc_pidpath(pid, buffer, UInt32(MAXPATHLEN) * 4) > 0
+                && String(cString: buffer).hasSuffix(suffix)
         }
     }
 
