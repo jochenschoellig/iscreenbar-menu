@@ -10,6 +10,7 @@ import WidgetKit
 final class ControlCenterBridge {
     private let lamp: LampModel
     private var lastState: ControlShared.LampState?
+    private var pendingReload: Task<Void, Never>?
 
     init(lamp: LampModel) {
         self.lamp = lamp
@@ -39,6 +40,16 @@ final class ControlCenterBridge {
         guard state != lastState else { return }
         lastState = state
         state.write()
-        ControlCenter.shared.reloadControls(ofKind: ControlShared.lightControlKind)
+        // One reload half a second after the last change: dragging a slider changes the state
+        // many times a second, and the system may throttle a flood of reloads.
+        pendingReload?.cancel()
+        pendingReload = Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            let d = ControlShared.defaults
+            d?.set((d?.integer(forKey: "diagReloads") ?? 0) + 1, forKey: "diagReloads")
+            d?.set(Date().timeIntervalSince1970, forKey: "diagLastReload")
+            ControlCenter.shared.reloadControls(ofKind: ControlShared.lightControlKind)
+        }
     }
 }

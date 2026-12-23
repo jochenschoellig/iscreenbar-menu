@@ -17,9 +17,28 @@ struct LightControl: ControlWidget {
                 Label(Self.valueText(state, isOn: isOn), image: Self.symbol(state, isOn: isOn))
             }
             .disabled(!state.isConnected)
+            .tint(Self.tint(forKelvin: state.colorTemperature))
         }
         .displayName("iScreenBar")
         .description("Turns the light on or off and shows its brightness.")
+    }
+
+    /// The symbol's colour while the light is on, following the colour temperature: amber at
+    /// 2700 K to a clear light blue at 6500 K. The cool end is blue, not white, so that it stays
+    /// visible on the white tile of a control that is on.
+    static func tint(forKelvin kelvin: Int) -> Color {
+        let stops: [(kelvin: Double, rgb: (Double, Double, Double))] = [
+            (2700, (1.00, 0.55, 0.10)), (4000, (0.98, 0.70, 0.18)),
+            (5000, (0.88, 0.76, 0.30)), (6500, (0.35, 0.60, 0.95))
+        ]
+        let k = min(max(Double(kelvin), stops.first!.kelvin), stops.last!.kelvin)
+        let upper = stops.firstIndex { $0.kelvin >= k } ?? stops.count - 1
+        let lower = max(upper - 1, 0)
+        let (a, b) = (stops[lower], stops[upper])
+        let t = b.kelvin == a.kelvin ? 0 : (k - a.kelvin) / (b.kelvin - a.kelvin)
+        return Color(red: a.rgb.0 + (b.rgb.0 - a.rgb.0) * t,
+                     green: a.rgb.1 + (b.rgb.1 - a.rgb.1) * t,
+                     blue: a.rgb.2 + (b.rgb.2 - a.rgb.2) * t)
     }
 
     /// Our lamp symbol, as in the menu bar: light in five levels of brightness, or off.
@@ -47,7 +66,11 @@ struct LightControl: ControlWidget {
         }
 
         func currentValue() async throws -> ControlShared.LampState {
-            ControlShared.LampState.read()
+            // Diagnostics for the test branch: how often and when macOS asks for the value.
+            let d = ControlShared.defaults
+            d?.set((d?.integer(forKey: "diagProviderCalls") ?? 0) + 1, forKey: "diagProviderCalls")
+            d?.set(Date().timeIntervalSince1970, forKey: "diagProviderLastCall")
+            return ControlShared.LampState.read()
         }
     }
 }
