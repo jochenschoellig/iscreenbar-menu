@@ -17,15 +17,15 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
   stops, it turns video mode off, however it was turned on. A lamp that is off is left alone, also
   when the call ends. Off by default.
 - Planned with the maintainer's consent, not built yet (listed in the README under “Coming next”):
-  widgets, controls and Shortcuts actions, **True Tone Sync** (the lamp's colour temperature
-  following the display's True Tone, with public API only) and **automatic updates** (a check for
+  widgets, controls and Shortcuts actions, and **automatic updates** (a check for
   new releases on GitHub that can be turned off). Automatic updates are the only planned exception
   to “no network access”: before they are built, this rule, the README's privacy section and the
   changelog must say exactly what is sent where. Each still needs its own design and the
   maintainer's go-ahead before it is built.
 - Out of scope, also not as a hidden or debug option: network access of any kind (including smart
   lights), any other integration with displays or other devices (display brightness, ambient light
-  sensors), private Apple frameworks or undocumented API, analytics, telemetry.
+  sensors, True Tone or the display's white point: no public API offers it, and the earlier fork
+  read it from the private CoreBrightness framework; dropped by the maintainer), private Apple frameworks or undocumented API, analytics, telemetry.
   Proposing a feature outside this list needs the maintainer's consent first.
 - Talk only to the USB device with VID `0x04A5` / PID `0x2501`.
 

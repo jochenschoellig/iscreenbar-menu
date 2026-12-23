@@ -156,7 +156,6 @@ unavailable menu bar items.
 
 - [ ] **Widgets** for the desktop and Notification Centre
 - [ ] **Controls** for Control Center and the menu bar, and **Shortcuts actions**
-- [ ] **True Tone Sync**: the lamp's colour temperature follows your display's True Tone
 - [ ] **Automatic updates**: the app checks for new releases on GitHub and installs them; the
   check can be turned off, and until then the app makes no network connections at all
 
