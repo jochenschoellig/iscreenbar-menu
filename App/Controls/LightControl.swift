@@ -31,13 +31,19 @@ struct LightControl: ControlWidget {
 
     private static func valueText(_ state: ControlShared.LampState, isOn: Bool) -> String {
         guard state.isConnected else { return String(localized: "Not Connected") }
-        return isOn ? (Double(state.brightness) / 100).formatted(.percent.precision(.fractionLength(0)))
-                    : String(localized: "Off")
+        guard isOn else { return String(localized: "Off") }
+        // The brightness, then the active mode, or else the colour temperature: "33 %, Auto",
+        // "100 %, Video", "50 %, 3000 K". Video mode wins when both modes are on.
+        let brightness = (Double(state.brightness) / 100).formatted(.percent.precision(.fractionLength(0)))
+        let detail = state.isVideoModeOn ? String(localized: "Video")
+            : state.isAutoLightOn ? String(localized: "Auto")
+            : "\(state.colorTemperature) K"
+        return "\(brightness), \(detail)"
     }
 
     struct Provider: ControlValueProvider {
         var previewValue: ControlShared.LampState {
-            ControlShared.LampState(isConnected: true, isOn: true, brightness: 60)
+            ControlShared.LampState(isConnected: true, isOn: true, brightness: 60, colorTemperature: 4000)
         }
 
         func currentValue() async throws -> ControlShared.LampState {

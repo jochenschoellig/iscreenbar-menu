@@ -21,6 +21,9 @@ enum ControlShared {
         static let isConnected = "lampIsConnected"
         static let isOn = "lampIsOn"
         static let brightness = "lampBrightness"
+        static let colorTemperature = "lampColorTemperature"
+        static let isAutoLightOn = "lampIsAutoLightOn"
+        static let isVideoModeOn = "lampIsVideoModeOn"
     }
 
     /// Posted by the extension: turn the light on or off.
@@ -32,12 +35,18 @@ enum ControlShared {
         var isConnected: Bool
         var isOn: Bool
         var brightness: Int
+        var colorTemperature: Int = 0
+        var isAutoLightOn = false
+        var isVideoModeOn = false
 
         static func read() -> LampState {
             let d = defaults
             return LampState(isConnected: d?.bool(forKey: Key.isConnected) ?? false,
                              isOn: d?.bool(forKey: Key.isOn) ?? false,
-                             brightness: d?.integer(forKey: Key.brightness) ?? 0)
+                             brightness: d?.integer(forKey: Key.brightness) ?? 0,
+                             colorTemperature: d?.integer(forKey: Key.colorTemperature) ?? 0,
+                             isAutoLightOn: d?.bool(forKey: Key.isAutoLightOn) ?? false,
+                             isVideoModeOn: d?.bool(forKey: Key.isVideoModeOn) ?? false)
         }
 
         func write() {
@@ -45,6 +54,9 @@ enum ControlShared {
             d?.set(isConnected, forKey: Key.isConnected)
             d?.set(isOn, forKey: Key.isOn)
             d?.set(brightness, forKey: Key.brightness)
+            d?.set(colorTemperature, forKey: Key.colorTemperature)
+            d?.set(isAutoLightOn, forKey: Key.isAutoLightOn)
+            d?.set(isVideoModeOn, forKey: Key.isVideoModeOn)
         }
     }
 

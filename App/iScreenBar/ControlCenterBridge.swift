@@ -30,7 +30,9 @@ final class ControlCenterBridge {
     private func publish() {
         let state = withObservationTracking {
             ControlShared.LampState(isConnected: lamp.isConnected, isOn: lamp.status?.isOn ?? false,
-                                    brightness: lamp.brightness)
+                                    brightness: lamp.brightness, colorTemperature: lamp.colorTemperature,
+                                    isAutoLightOn: lamp.status?.isAutoLightOn ?? false,
+                                    isVideoModeOn: lamp.status?.isVideoModeOn ?? false)
         } onChange: { [weak self] in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.publish() } }
         }
