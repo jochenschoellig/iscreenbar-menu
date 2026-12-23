@@ -5,6 +5,7 @@
 "Brightness" = "Brilho";
 "Color Temperature" = "Temperatura de Cor";
 "Modes" = "Modos";
+"Settings" = "Ajustes";
 "Auto Light" = "Luz Automática";
 "The lamp sets its brightness from its own light sensor." = "A luminária ajusta o brilho com o próprio sensor de luz.";
 "Video Mode" = "Modo de Vídeo";

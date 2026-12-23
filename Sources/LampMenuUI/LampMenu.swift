@@ -97,7 +97,9 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             add(row(highlights: true) {
                 let isOn = lamp.status?.isVideoModeOn ?? false
                 ToggleDiscRow(symbol: "video.fill", title: localized("Video Mode"), isOn: isOn) { lamp.setVideoMode(on: !isOn) }
-            })
+            }),
+            add(.separator()),
+            add(label(localized("Settings"), style: .sectionHeader))
         ]
         connectedItems.append(add(row(highlights: true) {
             ToggleDiscRow(symbol: "web.camera.fill", title: localized("Camera Sync"), isOn: controller.isCameraSyncEnabled,

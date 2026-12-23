@@ -5,6 +5,7 @@
 "Brightness" = "Helligkeit";
 "Color Temperature" = "Farbtemperatur";
 "Modes" = "Modi";
+"Settings" = "Einstellungen";
 "Auto Light" = "Automatisches Licht";
 "The lamp sets its brightness from its own light sensor." = "Die Lampe regelt ihre Helligkeit über ihren eigenen Lichtsensor.";
 "Video Mode" = "Videomodus";
