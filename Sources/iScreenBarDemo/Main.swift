@@ -62,6 +62,7 @@ final class Demo: NSObject, NSWindowDelegate {
         NSApp.activate()
         updateIcon()
         // "-DemoShowMenu YES" opens the menu a moment after launch, for screenshots without clicks.
+        // "-DemoVideoMode YES" starts the simulated lamp in video mode.
         if UserDefaults.standard.bool(forKey: "DemoShowMenu") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { MainActor.assumeIsolated { showMenu() } }
         }

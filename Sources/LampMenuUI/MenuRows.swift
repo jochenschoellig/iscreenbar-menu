@@ -125,6 +125,19 @@ final class SliderRowView: NSView {
         slider.frame = NSRect(x: sliderX, y: ((bounds.height - sliderHeight) / 2).rounded(),
                               width: high.frame.minX - spacing - sliderX, height: sliderHeight)
         for view in [low, slider, high] { addSubview(view) }
+        symbolViews = [low, high]
+    }
+
+    private var symbolViews: [NSImageView] = []
+
+    /// Whether the slider can be moved. A disabled row is dimmed and still shows the value.
+    var isEnabled: Bool = true {
+        didSet {
+            guard isEnabled != oldValue else { return }
+            slider.isEnabled = isEnabled
+            slider.alphaValue = isEnabled ? 1 : 0.4
+            symbolViews.forEach { $0.contentTintColor = isEnabled ? .labelColor : .tertiaryLabelColor }
+        }
     }
 
     @available(*, unavailable)

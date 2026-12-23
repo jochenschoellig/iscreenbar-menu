@@ -11,6 +11,8 @@ All notable changes to iScreenBar Menu are listed here. The format follows
 - The menu bar symbol has the size macOS itself gives a symbol in the menu bar: it is drawn
   from the app's symbol templates at 14 pt medium, as large as the same symbol shown by a
   Control Center control, instead of slightly smaller.
+- In video mode the brightness slider is dimmed and says that video mode sets the brightness:
+  the lamp replaces any other brightness moments later.
 
 ## [0.2.0] - 2026-12-23
 
