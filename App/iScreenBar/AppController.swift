@@ -1,4 +1,5 @@
 import AppKit
+import CameraSupport
 import iScreenBarKit
 import LampControl
 import LampMenuUI
@@ -6,9 +7,10 @@ import Observation
 import ServiceManagement
 import StudioDisplaySupport
 
-/// Puts the app together: the lamp connection, the model the menu shows, Sleep Sync, the menu
-/// bar icon's visibility and the login item. Reacts to events only: display wake, display
-/// configuration changes, the lamp being plugged in or out, and the user opening the app.
+/// Puts the app together: the lamp connection, the model the menu shows, Sleep Sync, Camera
+/// Sync, the menu bar icon's visibility and the login item. Reacts to events only: display wake,
+/// display configuration changes, cameras starting or stopping, the lamp being plugged in or out,
+/// and the user opening the app.
 @MainActor
 @Observable
 final class AppController: LampMenuHost {
@@ -25,6 +27,14 @@ final class AppController: LampMenuHost {
         }
     }
 
+    /// The user's Camera Sync setting.
+    var isCameraSyncEnabled: Bool {
+        didSet {
+            settings.isCameraSyncEnabled = isCameraSyncEnabled
+            cameraSync.isEnabled = isCameraSyncEnabled
+        }
+    }
+
     /// When the menu bar icon is shown; see ``MenuBarIconVisibility``.
     let iconVisibility: MenuBarIconVisibility
 
@@ -37,6 +47,7 @@ final class AppController: LampMenuHost {
     @ObservationIgnored private let device: LampDevice
     @ObservationIgnored private let settings: LampSettings
     @ObservationIgnored private let sleepSync: SleepSync
+    @ObservationIgnored private let cameraSync: CameraSync
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
 
     init() {
@@ -49,6 +60,8 @@ final class AppController: LampMenuHost {
         sleepSync = SleepSync(lamp: device, isEnabled: false)
         isStudioDisplayConnected = StudioDisplay.isConnected()
         isSleepSyncEnabled = settings.isSleepSyncEnabled
+        isCameraSyncEnabled = settings.isCameraSyncEnabled
+        cameraSync = CameraSync(lamp: lamp, camera: CameraActivity(), isEnabled: settings.isCameraSyncEnabled)
         updateSleepSync()
         addLoginItemOnce()
         lamp.onConnectionChange = { [iconVisibility] in iconVisibility.lampConnectionChanged($0) }

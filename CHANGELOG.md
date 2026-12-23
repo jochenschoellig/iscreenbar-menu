@@ -6,6 +6,13 @@ All notable changes to iScreenBar Menu are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Camera Sync: while a camera is in use and the light is on, the lamp switches to video mode, and
+  back a few seconds after the call. A lamp that is off is left alone. Off by default; turn it on
+  under Modes. The app learns only whether a camera is running, never a picture, and needs no
+  camera access.
+
 ## [0.1.0] - 2026-12-23
 
 The first release.

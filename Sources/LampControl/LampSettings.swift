@@ -9,6 +9,7 @@ public final class LampSettings {
 
     private enum Key {
         static let sleepSyncEnabled = "sleepSyncEnabled"
+        static let cameraSyncEnabled = "cameraSyncEnabled"
         static let presenceAwayMinutes = "presenceAwayMinutes"
         static let presenceSensitivity = "presenceSensitivity"
         static let hasAddedLoginItem = "hasAddedLoginItem"
@@ -25,6 +26,12 @@ public final class LampSettings {
     public var isSleepSyncEnabled: Bool {
         get { defaults.object(forKey: Key.sleepSyncEnabled) as? Bool ?? true }
         set { defaults.set(newValue, forKey: Key.sleepSyncEnabled) }
+    }
+
+    /// Whether Camera Sync is on. Defaults to false: the user turns it on in the menu.
+    public var isCameraSyncEnabled: Bool {
+        get { defaults.bool(forKey: Key.cameraSyncEnabled) }
+        set { defaults.set(newValue, forKey: Key.cameraSyncEnabled) }
     }
 
     /// Whether the app has added itself to the login items. It does so once only, so that
