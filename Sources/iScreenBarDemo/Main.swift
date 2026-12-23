@@ -44,7 +44,10 @@ final class Demo: NSObject, NSWindowDelegate {
             let location = menu.window.map {
                 NSPoint(x: $0.frame.minX - 48 - menu.menu.size.width, y: $0.frame.maxY)
             } ?? NSEvent.mouseLocation
-            Task { @MainActor in menu.menu.popUp(positioning: nil, at: location, in: nil) }
+            // Opened from the run loop, not from a Task: popUp returns only when the menu closes,
+            // and inside a Task it would hold up every other main-actor task until then, such as
+            // the status reads that keep the open menu current.
+            RunLoop.main.perform { MainActor.assumeIsolated { _ = menu.menu.popUp(positioning: nil, at: location, in: nil) } }
         }
         window = NSWindow(contentViewController: NSHostingController(rootView: controls))
         window.title = "iScreenBar Demo"

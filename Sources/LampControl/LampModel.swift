@@ -8,7 +8,9 @@ import iScreenBarKit
 /// the menu opens (``refresh()``), after every command, and in a short series after the displays
 /// wake and after the lamp is plugged in (``refreshUntilAnswered()``), because the lamp does not
 /// answer for a few seconds after waking (observed: no answer 1 s after wake, answers from about
-/// 3 s).
+/// 3 s). After auto light is turned on it is read a few more times (``autoLightRefreshTimes``):
+/// the lamp measures the room and only then moves to its new brightness, so the status read right
+/// after the command still shows the old one.
 ///
 /// Lamp behaviour this model follows (see iScreenBarKit):
 /// - While the lamp is off it ignores brightness, colour temperature and auto light, so the
@@ -23,6 +25,9 @@ public final class LampModel {
     public static let statusTimeout: Duration = .milliseconds(500)
     /// When ``refreshUntilAnswered()`` asks for the status, counted from its start.
     public static let wakeRefreshTimes: [Duration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)]
+    /// When the status is read after auto light is turned on, counted from the command, so that the
+    /// slider follows the brightness the lamp chooses.
+    public static let autoLightRefreshTimes: [Duration] = [.milliseconds(500), .seconds(1), .seconds(2), .seconds(4)]
 
     /// Whether a lamp is connected.
     public private(set) var isConnected: Bool
@@ -59,6 +64,7 @@ public final class LampModel {
     /// Commands waiting for the lamp to finish turning on, at most one per kind, in order.
     @ObservationIgnored private var commandsAfterTurnOn: [(kind: CommandKind, command: LampCommand)] = []
     @ObservationIgnored private var turnOnTask: Task<Void, Never>?
+    @ObservationIgnored private var autoLightRefreshTask: Task<Void, Never>?
 
     private enum CommandKind {
         case brightness, colorTemperature, autoLight
@@ -113,6 +119,7 @@ public final class LampModel {
     /// Turns the light on or off.
     public func setPower(on: Bool) {
         if !on {
+            stopAutoLightRefresh()
             turnOnTask?.cancel()
             turnOnTask = nil
             commandsAfterTurnOn = []
@@ -127,6 +134,7 @@ public final class LampModel {
     public func setBrightness(_ percent: Int, isFinal: Bool) {
         brightness = percent.clamped(to: LampProtocol.brightnessRange)
         isDraggingBrightness = !isFinal
+        stopAutoLightRefresh()
         guard isFinal || mayDragSend() else { return }
         sendWhenOn(.brightness, .brightness(percent: brightness))
         status?.isAutoLightOn = false
@@ -145,8 +153,10 @@ public final class LampModel {
 
     /// Turns the lamp's auto light on, or off by sending the current brightness.
     public func setAutoLight(on: Bool) {
+        stopAutoLightRefresh()
         if on {
             sendWhenOn(.autoLight, .enableAutoLight)
+            refreshAfterAutoLight()
         } else {
             sendWhenOn(.brightness, .brightness(percent: brightness))
         }
@@ -172,9 +182,31 @@ public final class LampModel {
         if isConnected {
             Task { await refreshUntilAnswered() }
         } else {
+            stopAutoLightRefresh()
             status = nil
         }
         onConnectionChange?(isConnected)
+    }
+
+    /// Reads the status at ``autoLightRefreshTimes`` while auto light stays on.
+    private func refreshAfterAutoLight() {
+        autoLightRefreshTask = Task { [weak self] in
+            var elapsed = Duration.zero
+            for time in Self.autoLightRefreshTimes {
+                await self?.wait(time - elapsed)
+                elapsed = time
+                guard let self, !Task.isCancelled else { return }
+                if let status = await self.device.fetchStatus(timeout: Self.statusTimeout), !Task.isCancelled {
+                    self.apply(status)
+                    if !status.isAutoLightOn { return }   // turned off on the lamp itself
+                }
+            }
+        }
+    }
+
+    private func stopAutoLightRefresh() {
+        autoLightRefreshTask?.cancel()
+        autoLightRefreshTask = nil
     }
 
     private func resendPresenceDetectionIfOn() {
@@ -229,6 +261,11 @@ public final class LampModel {
     /// Waits until commands queued behind a turn-on are sent; for tests.
     func waitForPendingCommands() async {
         await turnOnTask?.value
+    }
+
+    /// Waits until the reads after turning auto light on are done; for tests.
+    func waitForAutoLightRefresh() async {
+        await autoLightRefreshTask?.value
     }
 }
 
