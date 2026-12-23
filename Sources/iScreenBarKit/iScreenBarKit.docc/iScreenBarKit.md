@@ -43,6 +43,9 @@ lamp's state.
 - The lamp has a main and a back light with separate colour temperatures.
   ``LampCommand/colorTemperature(kelvin:)`` sets both to the same value.
 - The lamp sends status only when asked with ``LampCommand/requestStatus``.
+- In video mode the lamp sets its brightness itself: a brightness sent while video mode is on
+  is taken at first and replaced by the lamp's own value moments later (observed by the
+  maintainer, December 2026).
 
 ### Origin of the protocol
 
