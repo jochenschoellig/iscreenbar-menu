@@ -83,10 +83,11 @@ public enum MenuBarIcon {
     /// level 2 17 × 10 pt at ``symbolConfiguration``), and the menu bar centres each one: the lamp
     /// then moved between states, and the flat off symbol was squashed to a thin line without its
     /// mount (observed on macOS 27).
-    static let frameSize = NSSize(width: 20, height: 12)
+    static let frameSize = NSSize(width: 20, height: 16)
 
-    /// The lamp's bar in every framed state, in pixels at 2×: its top row and its centre.
-    static let barTop = 6
+    /// The lamp's bar in every framed state, in pixels at 2×: its top row and its centre. With the
+    /// bar there, level 5, the tallest drawing (18 × 14 pt), sits in the middle of ``frameSize``.
+    static let barTop = 7
     static let barCenter = 20
 
     /// A drawing in ``frameSize``, moved so that its bar, the first row whose longest run of
