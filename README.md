@@ -14,8 +14,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jochenschoellig/iscreenbar-menu/releases/latest"><b>Download the latest release</b></a>
-  &nbsp;·&nbsp; macOS 26 or later &nbsp;·&nbsp; Apple silicon &nbsp;·&nbsp; Free and open source
+  <a href="https://github.com/jochenschoellig/iscreenbar-menu/releases/latest"><img src="https://img.shields.io/github/v/release/jochenschoellig/iscreenbar-menu?label=release&color=f5a623" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-26%2B-000000?logo=apple&logoColor=white" alt="macOS 26 or later">
+  <img src="https://img.shields.io/badge/Apple%20silicon-arm64-555555" alt="Apple silicon">
+  <img src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white" alt="Swift 6.2">
+  <img src="https://img.shields.io/badge/notarized-Developer%20ID-2ea44f" alt="Signed with Developer ID and notarized">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/jochenschoellig/iscreenbar-menu?color=blue" alt="MIT licence"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/jochenschoellig/iscreenbar-menu/releases/latest"><b>⬇️ Download the latest release</b></a>
 </p>
 
 <p align="center">
@@ -30,14 +38,14 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🌙 Sleeps with your Studio Display</h3>
+      <b>🌙 Sleeps with your Studio Display</b><br><br>
       A Studio Display keeps its USB ports powered while it sleeps, so a lamp plugged into it
       stays on when you walk away. With <b>Sleep Sync</b> the lamp turns off when your displays
       go to sleep and back on when they wake. The option appears only when a Studio Display is
       connected; an iMac does not need it.
     </td>
     <td width="50%" valign="top">
-      <h3>👻 There when the lamp is</h3>
+      <b>👻 There when the lamp is</b><br><br>
       The icon appears when you plug the lamp in and disappears a few seconds after you unplug
       it. Take your MacBook from the desk and the menu bar stays clean; come back and the lamp is
       one click away again.
@@ -45,24 +53,24 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🎛️ Feels like part of macOS</h3>
+      <b>🎛️ Feels like part of macOS</b><br><br>
       The menu is built like the system's own menu bar menus, such as Wi-Fi, Battery or Keyboard
       Brightness: a switch, two sliders and the lamp's modes, in light and dark mode. The menu
       bar symbol shows the brightness in five levels.
     </td>
     <td width="50%" valign="top">
-      <h3>🔒 Private and lightweight</h3>
+      <b>🔒 Private and lightweight</b><br><br>
       No BenQ software, no account, no network connections, no analytics. The app talks to the
       lamp directly over USB and does nothing in the background while you do not use it.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🌍 Speaks your language</h3>
+      <b>🌍 Speaks your language</b><br><br>
       English, German, French, Spanish and Portuguese, following the language you set in macOS.
     </td>
     <td width="50%" valign="top">
-      <h3>🚀 Starts with your Mac</h3>
+      <b>🚀 Starts with your Mac</b><br><br>
       The app adds itself to the login items once and then waits quietly for the lamp. Remove it
       in System Settings, and it stays removed.
     </td>
@@ -71,15 +79,36 @@
 
 ## Everything the lamp can do
 
-| | |
-|---|---|
-| 💡 **Light** | On and off with one switch |
-| ☀️ **Brightness** | A slider, with the menu bar symbol following in five levels |
-| 🌡️ **Colour temperature** | A slider from warm to cool white |
-| 🅰️ **Auto light** | The lamp's own ambient light sensor sets the brightness; the slider follows |
-| 🎥 **Video mode** | The lamp's light for video calls |
-| 🙋 **Presence detection** | Turns the light off when nobody is at the desk and back on when someone is, with away time and sensitivity |
-| 🌙 **Sleep Sync** | Off and on with your Studio Display |
+<table>
+  <tr>
+    <td>💡&nbsp;<b>Light</b></td>
+    <td>On and off with one switch</td>
+  </tr>
+  <tr>
+    <td>☀️&nbsp;<b>Brightness</b></td>
+    <td>A slider, with the menu bar symbol following in five levels</td>
+  </tr>
+  <tr>
+    <td>🌡️&nbsp;<b>Colour&nbsp;temperature</b></td>
+    <td>A slider from warm to cool white</td>
+  </tr>
+  <tr>
+    <td>🅰️&nbsp;<b>Auto&nbsp;light</b></td>
+    <td>The lamp's own ambient light sensor sets the brightness; the slider follows</td>
+  </tr>
+  <tr>
+    <td>🎥&nbsp;<b>Video&nbsp;mode</b></td>
+    <td>The lamp's light for video calls</td>
+  </tr>
+  <tr>
+    <td>🙋&nbsp;<b>Presence&nbsp;detection</b></td>
+    <td>Turns the light off when nobody is at the desk and back on when someone is, with away time and sensitivity</td>
+  </tr>
+  <tr>
+    <td>🌙&nbsp;<b>Sleep&nbsp;Sync</b></td>
+    <td>Off and on with your Studio Display</td>
+  </tr>
+</table>
 
 ### The menu bar symbol
 
