@@ -3,6 +3,7 @@
 "Not Connected" = "Nicht verbunden";
 "Connect the lamp over USB." = "Verbinde die Lampe über USB.";
 "Brightness" = "Helligkeit";
+"Set by video mode." = "Wird vom Videomodus gesteuert.";
 "Color Temperature" = "Farbtemperatur";
 "Modes" = "Modi";
 "Settings" = "Einstellungen";
