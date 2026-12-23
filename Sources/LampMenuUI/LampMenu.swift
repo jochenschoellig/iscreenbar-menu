@@ -31,6 +31,7 @@ public final class LampMenu: NSObject, NSMenuDelegate {
     private var notConnectedItems: [NSMenuItem] = []
     private var connectedItems: [NSMenuItem] = []
     private var sleepSyncItem = NSMenuItem()
+    private var videoModeBrightnessNote = NSMenuItem()
     private var presenceItems: [NSMenuItem] = []
     private let awayRow = SubmenuRowView(title: localized("Turn Off After"))
     private let sensitivityRow = SubmenuRowView(title: localized("Sensitivity"))
@@ -75,6 +76,9 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         notConnectedTitle.isEnabled = false
         notConnectedItems = [add(notConnectedTitle), add(label(localized("Connect the lamp over USB."), style: .note))]
 
+        // The lamp sets its own brightness in video mode and replaces any other value moments later,
+        // so the slider is dimmed then and says why.
+        videoModeBrightnessNote = label(localized("Set by video mode."), style: .note)
         connectedItems = [
             add(row {
                 TitleRow(title: "iScreenBar", isOn: Binding(get: { lamp.status?.isOn ?? false },
@@ -83,6 +87,7 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             add(.separator()),
             add(label(localized("Brightness"), style: .sectionHeader)),
             add(item(brightnessRow)),
+            add(videoModeBrightnessNote),
             add(label(localized("Color Temperature"), style: .sectionHeader)),
             add(item(colorTemperatureRow)),
             add(.separator()),
@@ -223,6 +228,9 @@ public final class LampMenu: NSObject, NSMenuDelegate {
             notConnectedItems.forEach { setHidden($0, isConnected) }
             connectedItems.forEach { setHidden($0, !isConnected) }
             brightnessRow.value = Double(lamp.brightness)
+            let isVideoModeOn = lamp.status?.isVideoModeOn == true
+            brightnessRow.isEnabled = !isVideoModeOn
+            setHidden(videoModeBrightnessNote, !(isConnected && isVideoModeOn))
             colorTemperatureRow.value = Double(lamp.colorTemperature)
             setHidden(sleepSyncItem, !(isConnected && controller.isStudioDisplayConnected))
             let showsPresence = isConnected && lamp.status?.isPresenceDetectionOn == true

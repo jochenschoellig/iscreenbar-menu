@@ -15,7 +15,7 @@ final class SimulatedLamp: LampDeviceControlling {
     var onConnectionChange: ((Bool) -> Void)?
 
     /// The lamp's state, kept while it is unplugged.
-    private var state = LampStatus(isOn: true, isAutoLightOn: false, isPresenceDetectionOn: false, isVideoModeOn: false,
+    private var state = LampStatus(isOn: true, isAutoLightOn: false, isPresenceDetectionOn: false, isVideoModeOn: UserDefaults.standard.bool(forKey: "DemoVideoMode"),
                                    brightness: 60, colorTemperature: 4000, backColorTemperature: 4000)
 
     init(isConnected: Bool) {
