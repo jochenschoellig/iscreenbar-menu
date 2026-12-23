@@ -6,16 +6,10 @@ All notable changes to iScreenBar Menu are listed here. The format follows
 
 ## [Unreleased]
 
-### Fixed
-
-- With the light off, the menu bar showed a thin line without the lamp's mount: every state is
-  now drawn in the frame of the tallest one, with the lamp at the same place.
-
 ### Changed
 
-- The menu bar symbol has the size macOS itself gives a symbol in the menu bar: it is drawn
-  from the app's symbol templates at 14 pt medium, as large as the same symbol shown by a
-  Control Center control, instead of slightly smaller.
+- The menu bar symbol is larger: its bar is as wide as the Wi-Fi symbol. It stays at the same
+  place in every state, the light off included.
 - In video mode the brightness slider is dimmed and says that video mode sets the brightness:
   the lamp replaces any other brightness moments later.
 
