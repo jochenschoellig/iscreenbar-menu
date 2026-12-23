@@ -6,7 +6,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 ## Scope (binding)
 
 - The app controls the lamp and nothing else: power, brightness, colour temperature, the lamp's
-  own auto light and presence detection, video mode, saved scenes, Shortcuts actions and widgets.
+  own auto light and presence detection, video mode, Shortcuts actions and widgets.
 - One exception, agreed with the maintainer: **Sleep Sync for the Studio Display**. On a Studio
   Display the lamp's USB port stays powered while the display sleeps (observed by the
   maintainer), so the app turns the lamp off with the displays and back on at wake. It is
@@ -17,7 +17,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
   stops, it turns video mode off, however it was turned on. A lamp that is off is left alone, also
   when the call ends. Off by default.
 - Planned with the maintainer's consent, not built yet (listed in the README under “Coming next”):
-  widgets, controls and Shortcuts actions, scenes, **True Tone Sync** (the lamp's colour temperature
+  widgets, controls and Shortcuts actions, **True Tone Sync** (the lamp's colour temperature
   following the display's True Tone, with public API only) and **automatic updates** (a check for
   new releases on GitHub that can be turned off). Automatic updates are the only planned exception
   to “no network access”: before they are built, this rule, the README's privacy section and the
@@ -66,7 +66,7 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
 | `scripts/changelog-section.py` | Prints one version's section of `CHANGELOG.md`, for the notes of a GitHub release |
 | `scripts/check.sh` | Package and app build without warnings, tests, secret scan, CJK text scan; run it before every commit. CI runs it only when started by hand, before a release |
 
-`iScreenBarKit` stays limited to this one product's interface: no app state, scenes, UI or display
+`iScreenBarKit` stays limited to this one product's interface: no app state, UI or display
 features. Those belong to the layers that build on it.
 
 Planned: App Intents and a widget extension. The widget extension is
