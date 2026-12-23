@@ -173,9 +173,11 @@ def menu_bar_svg(state):
             f'viewBox="0 0 {w:.4f} {h:.4f}"><g fill="#000000">{body}</g></svg>\n')
 
 
-# The app icon: the symbol ICON_SCALE times its size at 100 pt, its frame's centre at ICON_CENTRE
+# The app icon: the symbol scaled so that the bar's ends lie on the lines of Apple's app icon grid
+# (Icon Composer) a quarter in from either edge, x = 256 and 768; its frame's centre at ICON_CENTRE
 # (top-down) on the 1024 canvas, a little above the middle so that the light below it has room.
-ICON_SCALE = 7.4
+# The rays then start on a circle of radius 256, the size of the grid's middle circle.
+ICON_SCALE = 256 / (HALF + 8 / 2)
 ICON_CENTRE = 470
 
 
@@ -195,9 +197,10 @@ def app_icon_layers():
                 f"{512 + (x - (x0 + x1) / 2) * ICON_SCALE:.2f} {ICON_CENTRE - (y - (y0 + y1) / 2) * ICON_SCALE:.2f}"
                 for x, y in seg[1:]))
         return "".join(out)
-    bar_bottom = ICON_CENTRE - (-WEIGHTS["Regular"]["s"] / 2 - (y0 + y1) / 2) * ICON_SCALE
-    bar_half = (HALF + WEIGHTS["Regular"]["s"] / 2) * ICON_SCALE
-    return svg(paths[:1]), svg(paths[1:]), bar_bottom, bar_half
+    spec = WEIGHTS["Regular"]
+    centre = ICON_CENTRE + (y0 + y1) / 2 * ICON_SCALE          # the rays' centre, top-down
+    ray_end = (HALF + spec["s"] / 2 + spec["full"]) * ICON_SCALE
+    return svg(paths[:1]), svg(paths[1:]), centre, ray_end
 
 
 BASELINES = {"S": 696, "M": 1126, "L": 1556}
@@ -261,10 +264,10 @@ def main():
         (folder / "Contents.json").write_text(json.dumps(symbol, indent=2) + "\n")
         resource = pathlib.Path(f"Sources/LampMenuUI/Resources/MenuBarIcon-{state.replace('.', '')}.svg")
         resource.write_text(menu_bar_svg(state))
-    bar, rays, bar_bottom, bar_half = app_icon_layers()
+    bar, rays, centre, ray_end = app_icon_layers()
     pathlib.Path("App/iScreenBar/AppIcon.icon/Assets/bar.svg").write_text(bar)
     pathlib.Path("App/iScreenBar/AppIcon.icon/Assets/rays.svg").write_text(rays)
-    print(f"app icon: bar bottom at {bar_bottom:.1f}, bar half width {bar_half:.1f} (make_glow.swift)")
+    print(f"app icon: rays' centre at y {centre:.1f}, rays end at radius {ray_end:.1f} (make_glow.swift)")
     for weight, spec in WEIGHTS.items():
         s = spec["s"]
         xs = sorted(a[0] for a, _ in level_axes(weight)[1])
