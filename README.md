@@ -230,7 +230,7 @@ is a new implementation, but it builds on their work:
 - [alexcding/iScreenBar-StudioDisplay-Sync](https://github.com/alexcding/iScreenBar-StudioDisplay-Sync),
   a fork with a redesigned native menu and localization
 
-Both are published under the MIT licence; the notice is included in [LICENSE](LICENSE).
+Both are published under the MIT licence; their notice is included in [NOTICE.md](NOTICE.md).
 
 ## Licence and trademarks
 

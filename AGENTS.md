@@ -71,8 +71,9 @@ talks to the lamp.
   looked at the lamp, say so.
 - **Protocol changes need tests.** Every command has a test with its exact bytes. Do not change
   the bytes of a command that is known to work without a recorded observation.
-- **Keep the attribution.** The third-party notice in `LICENSE` and the acknowledgements in
-  `README.md` stay as long as code derived from the earlier projects remains.
+- **Keep the attribution.** The third-party notice in `NOTICE.md` (shipped in the app with `LICENSE`)
+  and the acknowledgements in `README.md` stay as long as code derived from the earlier projects
+  remains. `LICENSE` holds only the project's own MIT text, so that GitHub recognises the licence.
 - **No secrets or personal data in the repository**: no tokens, keys, team ID, home directory
   paths, serial numbers or logs from a real machine. Tests use made-up reports.
 - Swift 6 language mode, strict concurrency, no warnings, no third-party dependencies without

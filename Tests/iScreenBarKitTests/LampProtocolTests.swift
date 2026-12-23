@@ -2,7 +2,7 @@ import Testing
 @testable import iScreenBarKit
 
 /// The expected bytes are the reports the lamp is known to accept. Power, status and
-/// auto light match byte sequences recorded from the earlier projects (see LICENSE).
+/// auto light match byte sequences recorded from the earlier projects (see NOTICE.md).
 struct OutputReportTests {
     private func prefix(_ command: LampCommand, _ count: Int) -> [UInt8] {
         Array(LampProtocol.outputReport(for: command).prefix(count))
