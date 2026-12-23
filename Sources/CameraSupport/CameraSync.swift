@@ -27,29 +27,22 @@ extension LampModel: LampVideoControl {
 /// When a camera starts, it asks the lamp for its state and turns video mode on only if the light
 /// is on and video mode is off; a lamp that is off is left alone. When no camera is in use any
 /// more, it waits ``offDelay`` (a call switching cameras briefly stops one) and then turns video
-/// mode off, but only if it turned it on itself and the light is still on and in video mode: a
-/// lamp turned off during the call gets no command, so that nothing can turn it back on.
+/// mode off whoever turned it on, as long as the light is on and in video mode: a lamp that is off
+/// gets no command, so that nothing can turn it back on.
 @MainActor
 public final class CameraSync {
-    /// How long no camera must be in use before video mode is turned off again.
-    public static let offDelay: Duration = .seconds(3)
+    /// How long no camera must be in use before video mode is turned off.
+    public static let offDelay: Duration = .seconds(1)
 
-    /// Whether a camera in use turns video mode on. Turning it on while a camera is already in use
-    /// acts at once; turning it off forgets a video mode it turned on and leaves the lamp as it is.
+    /// Whether cameras starting and stopping switch video mode. Turning it on while a camera is in
+    /// use acts at once; turning it off leaves the lamp as it is.
     public var isEnabled: Bool {
         didSet {
             guard isEnabled != oldValue else { return }
             pendingWork?.cancel()
-            if isEnabled {
-                cameraChanged(camera.isCameraInUse)
-            } else {
-                hasTurnedVideoModeOn = false
-            }
+            if isEnabled, camera.isCameraInUse { cameraChanged(true) }
         }
     }
-
-    /// Whether video mode is on because a camera is in use.
-    public private(set) var hasTurnedVideoModeOn = false
 
     /// The work started by the last change; tests wait for it.
     private(set) var pendingWork: Task<Void, Never>?
@@ -77,12 +70,7 @@ public final class CameraSync {
     private func cameraChanged(_ inUse: Bool) {
         pendingWork?.cancel()
         guard isEnabled else { return }
-        if inUse {
-            guard !hasTurnedVideoModeOn else { return }
-            pendingWork = Task { await turnVideoModeOnIfLit() }
-        } else if hasTurnedVideoModeOn {
-            pendingWork = Task { await turnVideoModeOffAfterDelay() }
-        }
+        pendingWork = Task { inUse ? await turnVideoModeOnIfLit() : await turnVideoModeOffAfterDelay() }
     }
 
     private func turnVideoModeOnIfLit() async {
@@ -90,17 +78,13 @@ public final class CameraSync {
         // The camera may have stopped while the lamp was answering.
         guard !Task.isCancelled, camera.isCameraInUse, let state, state.isOn, !state.isVideoModeOn else { return }
         lamp.setLampVideoMode(on: true)
-        hasTurnedVideoModeOn = true
     }
 
     private func turnVideoModeOffAfterDelay() async {
         await wait(Self.offDelay)
-        guard !Task.isCancelled, !camera.isCameraInUse, hasTurnedVideoModeOn else { return }
-        let state = await lamp.fetchLampState()
         guard !Task.isCancelled, !camera.isCameraInUse else { return }
-        hasTurnedVideoModeOn = false
-        if let state, state.isOn, state.isVideoModeOn {
-            lamp.setLampVideoMode(on: false)
-        }
+        let state = await lamp.fetchLampState()
+        guard !Task.isCancelled, !camera.isCameraInUse, let state, state.isOn, state.isVideoModeOn else { return }
+        lamp.setLampVideoMode(on: false)
     }
 }

@@ -13,9 +13,9 @@ app that controls a BenQ iScreenBar monitor light over USB HID. Public repositor
   offered only when a Studio Display is connected, never on an iMac, and uses public APIs only.
 - Agreed with the maintainer: **Camera Sync**. While any camera is in use (public CoreMediaIO
   property `kCMIODevicePropertyDeviceIsRunningSomewhere`, event-driven, no camera access, never a
-  picture) and the light is on, the app turns video mode on, and off again a few seconds after the
-  last camera stops, only if it turned it on itself. A lamp that is off is left alone, also when the
-  call ends. Off by default.
+  picture) and the light is on, the app turns video mode on; one second after the last camera
+  stops, it turns video mode off, however it was turned on. A lamp that is off is left alone, also
+  when the call ends. Off by default.
 - Planned with the maintainer's consent, not built yet (listed in the README under “Coming next”):
   widgets, controls and Shortcuts actions, scenes, **True Tone Sync** (the lamp's colour temperature
   following the display's True Tone, with public API only) and **automatic updates** (a check for

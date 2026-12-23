@@ -10,7 +10,7 @@
 "Video Mode" = "Mode vidéo";
 "Sleep Sync" = "Synchro. de la suspension";
 "Camera Sync" = "Synchro. de la caméra";
-"Turns video mode on while a camera is in use and the light is on, and off again afterwards." = "Active le mode vidéo tant qu’une caméra est utilisée et que la lumière est allumée, puis le désactive.";
+"Turns video mode on while a camera is in use and the light is on, and off afterwards." = "Active le mode vidéo tant qu’une caméra est utilisée et que la lumière est allumée, puis le désactive.";
 "Turns the lamp off when the displays sleep. The Studio Display keeps it powered otherwise." = "Éteint la lampe lorsque les écrans se mettent en veille. Sinon, le Studio Display continue de l’alimenter.";
 "Presence Detection" = "Détection de présence";
 "Turns the light off when nobody is at the desk and back on when someone is." = "Éteint la lumière lorsque personne n’est au bureau et la rallume dès que quelqu’un revient.";

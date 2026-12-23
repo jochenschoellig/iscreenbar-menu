@@ -54,7 +54,6 @@ struct CameraSyncTests {
         camera.set(inUse: true)
         await settle(sync)
         #expect(lamp.videoModeCommands == [true])
-        #expect(sync.hasTurnedVideoModeOn)
     }
 
     @Test func aLampThatIsOffIsLeftAlone() async {
@@ -77,7 +76,6 @@ struct CameraSyncTests {
         camera.set(inUse: false)
         await settle(sync)
         #expect(lamp.videoModeCommands == [true, false])
-        #expect(!sync.hasTurnedVideoModeOn)
     }
 
     @Test func aLampTurnedOffDuringTheCallGetsNoCommand() async {
@@ -90,7 +88,6 @@ struct CameraSyncTests {
         camera.set(inUse: false)
         await settle(sync)
         #expect(lamp.videoModeCommands == [true])
-        #expect(!sync.hasTurnedVideoModeOn)
     }
 
     @Test func videoModeEndedByHandDuringTheCallGetsNoCommand() async {
@@ -105,13 +102,35 @@ struct CameraSyncTests {
         #expect(lamp.videoModeCommands == [true])
     }
 
-    @Test func videoModeThatWasAlreadyOnStaysOn() async {
+    @Test func videoModeThatWasAlreadyOnAlsoEndsAfterTheCall() async {
         let lamp = FakeLamp(isOn: true, isVideoModeOn: true)
         let camera = FakeCamera()
         let sync = makeSync(lamp, camera)
         camera.set(inUse: true)
         await settle(sync)
         camera.set(inUse: false)
+        await settle(sync)
+        #expect(lamp.videoModeCommands == [false])
+    }
+
+    @Test func videoModeTurnedOnByHandDuringTheCallEndsAfterIt() async {
+        let lamp = FakeLamp(isOn: false)
+        let camera = FakeCamera()
+        let sync = makeSync(lamp, camera)
+        camera.set(inUse: true)
+        await settle(sync)
+        lamp.isOn = true
+        lamp.isVideoModeOn = true
+        camera.set(inUse: false)
+        await settle(sync)
+        #expect(lamp.videoModeCommands == [false])
+    }
+
+    @Test func turningItOnWithoutACameraLeavesVideoModeOn() async {
+        let lamp = FakeLamp(isOn: true, isVideoModeOn: true)
+        let camera = FakeCamera()
+        let sync = makeSync(lamp, camera, isEnabled: false)
+        sync.isEnabled = true
         await settle(sync)
         #expect(lamp.videoModeCommands.isEmpty)
     }
@@ -131,7 +150,6 @@ struct CameraSyncTests {
         await settle(sync)
         #expect(waits == 1)
         #expect(lamp.videoModeCommands == [true])
-        #expect(sync.hasTurnedVideoModeOn)
     }
 
     @Test func aCameraStoppingWhileTheLampAnswersChangesNothing() async {
@@ -173,7 +191,7 @@ struct CameraSyncTests {
         #expect(lamp.videoModeCommands == [true])
     }
 
-    @Test func disablingForgetsTheVideoModeAndLeavesTheLampAsItIs() async {
+    @Test func disablingLeavesTheLampAsItIs() async {
         let lamp = FakeLamp(isOn: true)
         let camera = FakeCamera()
         let sync = makeSync(lamp, camera)
@@ -183,6 +201,5 @@ struct CameraSyncTests {
         camera.set(inUse: false)
         await settle(sync)
         #expect(lamp.videoModeCommands == [true])
-        #expect(!sync.hasTurnedVideoModeOn)
     }
 }

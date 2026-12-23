@@ -101,7 +101,7 @@ public final class LampMenu: NSObject, NSMenuDelegate {
         ]
         connectedItems.append(add(row(highlights: true) {
             ToggleDiscRow(symbol: "web.camera.fill", title: localized("Camera Sync"), isOn: controller.isCameraSyncEnabled,
-                          help: localized("Turns video mode on while a camera is in use and the light is on, and off again afterwards.")) {
+                          help: localized("Turns video mode on while a camera is in use and the light is on, and off afterwards.")) {
                 controller.isCameraSyncEnabled.toggle()
             }
         }))
