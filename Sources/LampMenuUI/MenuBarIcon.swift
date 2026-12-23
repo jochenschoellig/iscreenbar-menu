@@ -12,14 +12,27 @@ public enum MenuBarIcon {
         case notConnected, off
         /// The light on, at level 1 (dimmest) to 5 (brightest).
         case on(level: Int)
+
+        /// The level of light, nil while there is none.
+        var level: Int? {
+            if case .on(let level) = self { level } else { nil }
+        }
     }
 
     /// The highest brightness, in percent, of each level: 1–20 % is level 1, 81–100 % level 5.
     public static let levelSteps = [20, 40, 60, 80, 100]
 
-    /// The size of the drawing: 95.74 × 62.6 units at 100 units per point of the 16 pt that the
-    /// keyboard brightness item uses, measured in the menu bar of macOS 27.
-    static let size = NSSize(width: 95.74 * 0.16, height: 62.6 * 0.16)
+    /// How the symbol is drawn in the menu bar: the size and weight at which macOS draws the same
+    /// symbol for a Control Center control placed in the menu bar. Measured on macOS 27 at 2×: the
+    /// control shows level 2 at 24 × 15 px and off at 24 × 5 px, as the symbol does at 14 pt medium.
+    static var symbolConfiguration: NSImage.SymbolConfiguration {
+        NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
+    }
+
+    /// The size of the SVG drawing, used where the symbol templates are not compiled in (the demo
+    /// and the tests build with SwiftPM): 95.74 × 62.6 units, scaled so that its lamp is as wide as
+    /// the symbol at ``symbolConfiguration`` (24 px at 2× for 21 px at 0.16 pt per unit).
+    static let size = NSSize(width: 95.74 * 0.16 * 24 / 21, height: 62.6 * 0.16 * 24 / 21)
 
     /// The state for a lamp as the model shows it. `brightness` is the slider's value, so the
     /// icon follows a slider while it is dragged.
@@ -40,11 +53,19 @@ public enum MenuBarIcon {
         state(isConnected: lamp.isConnected, isOn: lamp.status?.isOn, brightness: lamp.brightness)
     }
 
-    public static func image(for state: State) -> NSImage {
-        let name = switch state {
-        case .on(let level): "level\(min(max(level, 1), levelSteps.count))"
-        case .off, .notConnected: "off"
+    /// The icon for a state: the app's SF Symbol template (`iscreenbar.<state>` in its asset
+    /// catalog) at ``symbolConfiguration``, or the SVG of the same drawing where the app's catalog
+    /// is not available.
+    public static func image(for state: State, symbolBundle: Bundle = .main) -> NSImage {
+        let level = min(max(state.level ?? 1, 1), levelSteps.count)
+        let symbolName = state.level == nil ? "iscreenbar.off" : "iscreenbar.level.\(level)"
+        if let symbol = NSImage(symbolName: symbolName, bundle: symbolBundle, variableValue: 1)?
+            .withSymbolConfiguration(symbolConfiguration) {
+            symbol.isTemplate = true
+            symbol.accessibilityDescription = description(for: state)
+            return symbol
         }
+        let name = state.level == nil ? "off" : "level\(level)"
         guard let url = Bundle.module.url(forResource: "MenuBarIcon-\(name)", withExtension: "svg"),
               let image = NSImage(contentsOf: url) else { return NSImage() }
         image.size = size
